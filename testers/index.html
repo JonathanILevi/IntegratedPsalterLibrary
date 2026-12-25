@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrated Psalter Library — Interactive Testers</title>
+  <link rel="stylesheet" href="/shared.css">
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 1.5rem 2rem;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    main {
+      flex: 1;
+      max-width: 1080px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2.5rem 2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .tester-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1.5rem;
+      text-decoration: none;
+      color: inherit;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .tester-card:hover {
+      border-color: var(--accent-color);
+      background: var(--panel-elevated);
+      transform: translateY(-2px);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .card-desc {
+      margin: 0;
+      font-size: 0.88rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      flex: 1;
+    }
+
+    .card-packages {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+    }
+
+    .pkg-tag {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.72rem;
+      color: var(--accent-hover);
+      background: rgba(88, 166, 255, 0.1);
+      border: 1px solid rgba(88, 166, 255, 0.25);
+      padding: 2px 7px;
+      border-radius: 4px;
+    }
+
+    .status-panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      font-size: 0.85rem;
+    }
+
+    .status-path {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer {
+      padding: 1rem 2rem;
+      border-top: 1px solid var(--border-color);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Integrated Psalter Library — Interactive Testers</h1>
+      <p class="subtitle">Browser ESM test harnesses served directly from TypeScript build outputs with zero bundler overhead.</p>
+    </div>
+    <span class="badge-pill badge-info">TypeScript ESM · Import Maps</span>
+  </header>
+
+  <main>
+    <div class="status-panel" id="status-panel">
+      <div>
+        <strong>Data Corpus:</strong>
+        <span id="status-summary">Checking /api/status…</span>
+      </div>
+      <div class="status-path" id="status-path"></div>
+    </div>
+
+    <div class="cards-grid">
+      <a class="tester-card" href="/selection-cst/">
+        <div class="card-header">
+          <h2 class="card-title">Selection CST Tester</h2>
+          <span class="badge-pill badge-verified">Live</span>
+        </div>
+        <p class="card-desc">
+          Inspect the lossless Concrete Syntax Tree (CST) in real time with a syntax-highlighted editor,
+          hierarchy tree, 2-way token editor, round-trip verifier, and canonical normalizer.
+        </p>
+        <div class="card-packages">
+          <span class="pkg-tag">@integrated-psalter/selection/cst</span>
+          <span class="pkg-tag">@integrated-psalter/selection/normalize</span>
+        </div>
+      </a>
+
+      <a class="tester-card" href="/selection-context/">
+        <div class="card-header">
+          <h2 class="card-title">Selection Context &amp; Live Title</h2>
+          <span class="badge-pill badge-verified">Live</span>
+        </div>
+        <p class="card-desc">
+          Test cursor-aware editing with bidirectional Psalm, Part, Version, Verse, and Tune menus,
+          focus highlighting, clear actions, raw context JSON, and an event logger.
+        </p>
+        <div class="card-packages">
+          <span class="pkg-tag">@integrated-psalter/selection/context</span>
+          <span class="pkg-tag">@integrated-psalter/data/psalm</span>
+          <span class="pkg-tag">@integrated-psalter/data/tune</span>
+        </div>
+      </a>
+
+      <a class="tester-card" href="/render-text/">
+        <div class="card-header">
+          <h2 class="card-title">Text Render Tester</h2>
+          <span class="badge-pill badge-verified">Live</span>
+        </div>
+        <p class="card-desc">
+          Preview rendered psalm text on parchment or dark paper, toggle dynamics/marks/selahs,
+          customize CSS overrides, inspect HTML/DOM output, raw stanzas, and selection JSON.
+        </p>
+        <div class="card-packages">
+          <span class="pkg-tag">@integrated-psalter/render-text</span>
+          <span class="pkg-tag">@integrated-psalter/selection/concrete</span>
+          <span class="pkg-tag">@integrated-psalter/data/psalm</span>
+        </div>
+      </a>
+
+      <a class="tester-card" href="/render-staff/">
+        <div class="card-header">
+          <h2 class="card-title">Staff Render Tester</h2>
+          <span class="badge-pill badge-verified">Live</span>
+        </div>
+        <p class="card-desc">
+          Render SATB musical notation with integrated psalm lyrics via ABCJS, inspect generated
+          ABC, adjust staff formats/scale, click notes to seek, and test Web Audio synth playback.
+        </p>
+        <div class="card-packages">
+          <span class="pkg-tag">@integrated-psalter/render-staff</span>
+          <span class="pkg-tag">@integrated-psalter/render-staff/abc</span>
+          <span class="pkg-tag">@integrated-psalter/render-staff/synth</span>
+        </div>
+      </a>
+    </div>
+  </main>
+
+  <footer>
+    Set <code>PSALTER_DATA_DIR</code> to point the dev server at a different psalm/tune corpus directory.
+  </footer>
+
+  <script type="module" src="/dist/hub.js"></script>
+</body>
+</html>

@@ -1,0 +1,616 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Documentation — Integrated Psalter Library</title>
+  <meta name="description" content="Complete API and usage guide for @integrated-psalter/data, @integrated-psalter/selection, @integrated-psalter/render-text, and @integrated-psalter/render-staff.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/brand-icon.svg" alt="" width="22" height="28">
+        <span>Integrated Psalter Library</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/">Overview</a>
+        <a class="nav-link" href="/docs/" aria-current="page">Docs</a>
+        <a class="nav-link" href="/examples/">Examples</a>
+        <a class="nav-link" href="/playground/">Playground</a>
+        <a class="nav-link" href="/testers/">Interactive Testers</a>
+        <a class="nav-link" href="/license/">License</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light theme">☀️ Light</button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-banner">
+    <div class="container">
+      <span class="badge">Documentation</span>
+      <h1>API Reference &amp; Usage Guide</h1>
+      <p>
+        Everything you need to install, configure, query, parse, compile, and render
+        the Scottish Metrical Psalter across browser and Node.js runtimes.
+      </p>
+    </div>
+  </div>
+
+  <div class="docs-layout">
+    <aside class="docs-sidebar" aria-label="Documentation sections">
+      <div class="docs-nav-group">
+        <div class="docs-nav-title">Guide</div>
+        <ul class="docs-nav-list">
+          <li><a class="docs-nav-link active" href="#getting-started">Getting Started</a></li>
+          <li><a class="docs-nav-link" href="#import-maps">Browser Import Maps</a></li>
+          <li><a class="docs-nav-link" href="#offline-data">Offline-First Data</a></li>
+          <li><a class="docs-nav-link" href="#monorepo-dev">Local Development</a></li>
+        </ul>
+      </div>
+
+      <div class="docs-nav-group">
+        <div class="docs-nav-title">Packages</div>
+        <ul class="docs-nav-list">
+          <li><a class="docs-nav-link" href="#pkg-data">@integrated-psalter/data</a></li>
+          <li><a class="docs-nav-link" href="#data-psalm">Psalm API</a></li>
+          <li><a class="docs-nav-link" href="#data-tune">Tune API</a></li>
+          <li><a class="docs-nav-link" href="#data-tune-compiler">TuneCompiler API</a></li>
+          <li><a class="docs-nav-link" href="#pkg-selection">@integrated-psalter/selection</a></li>
+          <li><a class="docs-nav-link" href="#pkg-render-text">@integrated-psalter/render-text</a></li>
+          <li><a class="docs-nav-link" href="#pkg-render-staff">@integrated-psalter/render-staff</a></li>
+        </ul>
+      </div>
+
+      <div class="docs-nav-group">
+        <div class="docs-nav-title">Resources</div>
+        <ul class="docs-nav-list">
+          <li><a class="docs-nav-link" href="/examples/">Code Examples →</a></li>
+          <li><a class="docs-nav-link" href="/testers/">Interactive Testers →</a></li>
+        </ul>
+      </div>
+    </aside>
+
+    <article class="docs-content">
+      <section id="getting-started">
+        <h2>Getting Started</h2>
+        <p>
+          The Integrated Psalter Library is an ES-module TypeScript monorepo composed of four
+          workspace packages. You can consume them from a bundler (Vite, esbuild, Rollup, webpack),
+          directly in Node.js, or straight in the browser with native <code>&lt;script type="importmap"&gt;</code>.
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>Install &amp; build from source</span>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <pre><code>npm install
+npm run build
+npm test</code></pre>
+        </div>
+
+        <div class="callout">
+          <strong>Peer dependency note:</strong> Only <code>@integrated-psalter/render-staff</code>
+          has an optional peer dependency (<code>abcjs ^6.0.0</code>). The pure ABC builder
+          subpath <code>@integrated-psalter/render-staff/abc</code> has zero DOM or <code>abcjs</code>
+          dependencies.
+        </div>
+      </section>
+
+      <section id="import-maps">
+        <h2>Browser Import Maps (Zero Bundler)</h2>
+        <p>
+          Every package exports standard ES modules with explicit subpath entries. In a static web
+          page, declare an import map pointing at your hosted package <code>dist/</code> directories:
+        </p>
+
+        <div class="code-block">
+          <div class="code-header">
+            <span>index.html</span>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+          <pre><code>&lt;script type="importmap"&gt;
+{
+  "imports": {
+    "@integrated-psalter/data": "/packages/data/dist/index.js",
+    "@integrated-psalter/data/psalm": "/packages/data/dist/psalm/index.js",
+    "@integrated-psalter/data/tune": "/packages/data/dist/tune/index.js",
+    "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
+    "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
+    "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+    "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js"
+  }
+}
+&lt;/script&gt;</code></pre>
+        </div>
+        <p>
+          For the complete subpath map covering every module, inspect any page under
+          <a href="/testers/"><code>/testers/</code></a>.
+        </p>
+      </section>
+
+      <section id="offline-data">
+        <h2>Offline-First Data Architecture</h2>
+        <p>
+          By default, <code>@integrated-psalter/data</code> connects to a private data site hosting
+          the most extensive collection of psalm tunes on the internet and the most featureful
+          1650 psalm text. It works offline automatically—once downloaded, psalms and tunes are
+          cached locally and checked quietly for updates:
+        </p>
+        <ul>
+          <li>Catalogs load via Top-Level <code>await</code>—instant from IndexedDB when warm, with a non-blocking 400&nbsp;ms background manifest check (<code>MANIFEST_TIMEOUT_MS</code>).</li>
+          <li>Individual <code>loadPsalm()</code> and <code>loadTune()</code> calls are cache-first and deduplicate concurrent network requests.</li>
+          <li><code>offlineAll()</code> / <code>cacheAll()</code> downloads hashed gzipped psalm (~120&nbsp;KB) and tune (~85&nbsp;KB) bundles into IndexedDB and skips unchanged hashes automatically.</li>
+          <li>Pure parser subpaths (<code>/psalm/parse</code>, <code>/tune/parse</code>, <code>/tune/slug</code>, <code>/tune-compiler</code>) have zero Top-Level <code>await</code> and zero network access.</li>
+        </ul>
+      </section>
+
+      <section id="monorepo-dev">
+        <h2>Local Development &amp; Testing</h2>
+        <p>
+          Run the TypeScript project build, Vitest suite, interactive testers server, or this
+          documentation site directly from the repository root:
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Command</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>npm run build</code></td>
+                <td>Builds all packages and testers with <code>tsc -b</code>.</td>
+              </tr>
+              <tr>
+                <td><code>npm test</code></td>
+                <td>Runs the Vitest unit &amp; integration test suite.</td>
+              </tr>
+              <tr>
+                <td><code>npm run dev:testers</code></td>
+                <td>Builds packages and starts the standalone testers server at <code>http://127.0.0.1:4173/</code>.</td>
+              </tr>
+              <tr>
+                <td><code>npm run build:site</code></td>
+                <td>Builds the full static <code>library.psalterapp.com</code> site into <code>site/</code> (including <code>/testers/</code>).</td>
+              </tr>
+              <tr>
+                <td><code>npm run preview:site</code></td>
+                <td>Serves the built <code>site/</code> folder locally at <code>http://127.0.0.1:4174/</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="pkg-data">
+        <h2><code>@integrated-psalter/data</code></h2>
+        <p>
+          Provides access to a private data site with the most extensive source of psalm tunes
+          on the internet and the most featureful 1650 psalm text—plus metre matching, psalm–tune
+          recommendations, offline caching, and direct ABC tune compilation.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subpath</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@integrated-psalter/data</code></td>
+                <td>Re-exports core modules plus <code>offlineAll</code>/<code>cacheAll</code>, <code>prefetch</code>, <code>checkForUpdates</code>, <code>syncIfNeeded</code>, <code>getOfflineStatus</code>, <code>clearOfflineCache</code> (omits recommendations).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/metre</code></td>
+                <td><code>Metre</code>, <code>MetreDoubleType</code>, <code>TuneMetre</code> parsing and formatting.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/psalm</code></td>
+                <td>TLA-loaded <code>PSALM_NAMES</code>/<code>PSALM_INFOS</code>, <code>getPsalmInfo</code>, verse validation, <code>loadPsalm</code>/<code>loadPsalmRaw</code>, <code>parsePsalm</code>, <code>offlinePsalms</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/psalm/parse</code></td>
+                <td>Pure zero-TLA <code>.psalm</code> parser (<code>parsePsalm</code>/<code>parsePsalmData</code>, <code>calcLastDynamicMark</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/tune</code></td>
+                <td>TLA-loaded <code>TUNE_SLUGS</code>/<code>TUNE_LIST</code>/<code>TUNE_INFOS</code>/<code>TUNE_ALIASES</code>, alias resolution, <code>loadTune</code>/<code>loadTuneRaw</code>, <code>parseTune</code>, <code>offlineTunes</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/tune/parse</code></td>
+                <td>Pure zero-TLA <code>.tune</code> parser (<code>parseTune</code>/<code>parseTuneData</code>, <code>getWordsForVoice</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/tune/slug</code></td>
+                <td>Pure zero-TLA <code>slugifyTuneName</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/tune-compiler</code></td>
+                <td>Pure synchronous ABC → <code>TuneData</code> compiler (<code>compileTune</code>, <code>compileTuneRaw</code>, <code>compileTuneInfo</code>, <code>compileTuneRecommendations</code>, <code>compileTuneAll</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/portion</code></td>
+                <td><code>ConcretePortion</code> and <code>PsalmPortion</code> validation and conversion.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/markup</code></td>
+                <td>Psalm line markup tokenizer (<code>{...}</code>, <code>&lt;...&gt;</code>) and AST parser.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/data/recommendations</code></td>
+                <td>TLA-loaded psalm ↔ tune recommendation tables and portion overlap queries.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="data-psalm">
+        <h3>Psalm API (<code>@integrated-psalter/data/psalm</code>)</h3>
+        <p>
+          Once imported, catalog exports are synchronous. <code>loadPsalmRaw</code> and <code>loadPsalm</code>
+          are cache-first and deduplicate concurrent calls.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Export</th>
+                <th>Type / Signature</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>PSALM_NAMES</code></td>
+                <td><code>readonly string[]</code></td>
+                <td>Ordered list of all psalm names (163 entries).</td>
+              </tr>
+              <tr>
+                <td><code>PSALM_INFOS</code></td>
+                <td><code>Readonly&lt;Record&lt;string, PsalmInfo&gt;&gt;</code></td>
+                <td>Metadata (<code>subtitle</code>, <code>metre</code>, <code>fromVerses</code>, <code>toVerses</code>, <code>parts</code>) keyed by psalm name.</td>
+              </tr>
+              <tr>
+                <td><code>isPsalmName(name)</code></td>
+                <td><code>(name: string) =&gt; boolean</code></td>
+                <td>Returns <code>true</code> if <code>name</code> exists in the active catalog.</td>
+              </tr>
+              <tr>
+                <td><code>getPsalmInfo(name)</code></td>
+                <td><code>(name: string) =&gt; PsalmInfo | undefined</code></td>
+                <td>Returns metadata for <code>name</code>, or <code>undefined</code>.</td>
+              </tr>
+              <tr>
+                <td><code>loadPsalmRaw(name, signal?)</code></td>
+                <td><code>Promise&lt;string&gt;</code></td>
+                <td>Cache-first fetch of <code>/psalms/&lt;name&gt;.psalm</code>.</td>
+              </tr>
+              <tr>
+                <td><code>loadPsalm(name, signal?)</code></td>
+                <td><code>Promise&lt;PsalmData&gt;</code></td>
+                <td>Calls <code>loadPsalmRaw</code> and parses via <code>parsePsalm</code>.</td>
+              </tr>
+              <tr>
+                <td><code>prefetchPsalms(names, signal?)</code></td>
+                <td><code>Promise&lt;void&gt;</code></td>
+                <td>Fetches and caches only requested psalms not already cached.</td>
+              </tr>
+              <tr>
+                <td><code>offlinePsalms(options?)</code></td>
+                <td><code>Promise&lt;OfflineSyncResult&gt;</code></td>
+                <td>Downloads the hashed psalms bundle (~120&nbsp;KB gz) into IndexedDB; skips if hash matches.</td>
+              </tr>
+              <tr>
+                <td><code>getPsalmOfflineStatus()</code></td>
+                <td><code>Promise&lt;BucketOfflineStatus&gt;</code></td>
+                <td>Reports completeness, cached count, total, hash, and <code>syncedAt</code>.</td>
+              </tr>
+              <tr>
+                <td><code>clearPsalmCache()</code></td>
+                <td><code>Promise&lt;void&gt;</code></td>
+                <td>Removes cached psalms and psalm sync metadata.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="data-tune">
+        <h3>Tune API (<code>@integrated-psalter/data/tune</code>)</h3>
+        <p>
+          Synchronous canonical tune catalog (456 entries) and alias resolver (479 entries),
+          plus cache-first loading and offlining.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Export</th>
+                <th>Type / Signature</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>TUNE_SLUGS</code></td>
+                <td><code>readonly string[]</code></td>
+                <td>Sorted list of canonical tune slugs (456 entries).</td>
+              </tr>
+              <tr>
+                <td><code>TUNE_INFOS</code></td>
+                <td><code>Readonly&lt;Record&lt;string, TuneIndexEntry&gt;&gt;</code></td>
+                <td>Metadata (<code>slug</code>, <code>name</code>, <code>title</code>, <code>aliases</code>, <code>keywords</code>, <code>composer</code>, <code>origin</code>, <code>metre</code>).</td>
+              </tr>
+              <tr>
+                <td><code>TUNE_ALIASES</code></td>
+                <td><code>Readonly&lt;Record&lt;string, string&gt;&gt;</code></td>
+                <td>Alias slug → canonical tune slug map (479 entries).</td>
+              </tr>
+              <tr>
+                <td><code>resolveTuneSlug(nameOrAlias)</code></td>
+                <td><code>(nameOrAlias: string) =&gt; string | undefined</code></td>
+                <td>Resolves a raw name or alias slug to its canonical slug.</td>
+              </tr>
+              <tr>
+                <td><code>getTuneInfo(slug)</code></td>
+                <td><code>(slug: string) =&gt; TuneIndexEntry | undefined</code></td>
+                <td>Returns metadata for <code>slug</code>, or <code>undefined</code>.</td>
+              </tr>
+              <tr>
+                <td><code>getTuneRecommendations(slug)</code></td>
+                <td><code>(slug: string) =&gt; readonly string[]</code></td>
+                <td>Returns recommended psalm selections for <code>slug</code>.</td>
+              </tr>
+              <tr>
+                <td><code>getPsalmRecommendations(psalm)</code></td>
+                <td><code>(psalm: string) =&gt; readonly string[]</code></td>
+                <td>Returns recommended tune selections for <code>psalm</code>.</td>
+              </tr>
+              <tr>
+                <td><code>loadTune(slug, signal?)</code></td>
+                <td><code>Promise&lt;TuneData&gt;</code></td>
+                <td>Cache-first fetch of <code>/tunes/&lt;slug&gt;.tune</code> + <code>parseTune</code>.</td>
+              </tr>
+              <tr>
+                <td><code>offlineTunes(options?)</code></td>
+                <td><code>Promise&lt;OfflineSyncResult&gt;</code></td>
+                <td>Downloads the hashed tunes bundle (~85&nbsp;KB gz) into IndexedDB.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="data-tune-compiler">
+        <h3>TuneCompiler API (<code>@integrated-psalter/data/tune-compiler</code>)</h3>
+        <p>
+          <strong>100% pure and synchronous</strong>—zero network requests, zero IndexedDB access,
+          and zero Top-Level <code>await</code>. It provides 1:1 return-type parity with <code>Tune</code>,
+          accepting a raw ABC string instead of fetching a tune by slug.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Capability</th>
+                <th><code>Tune</code> (async, by slug)</th>
+                <th><code>TuneCompiler</code> (sync, from ABC)</th>
+                <th>Return Type</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Parsed tune data</td>
+                <td><code>loadTune(slug)</code></td>
+                <td><code>compileTune(abc, index?, options?)</code></td>
+                <td><code>TuneData</code></td>
+              </tr>
+              <tr>
+                <td>Serialized <code>.tune</code> text</td>
+                <td><code>loadTuneRaw(slug)</code></td>
+                <td><code>compileTuneRaw(abc, index?, options?)</code></td>
+                <td><code>string</code></td>
+              </tr>
+              <tr>
+                <td>Metadata entry</td>
+                <td><code>getTuneInfo(slug)</code></td>
+                <td><code>compileTuneInfo(abc, index?, options?)</code></td>
+                <td><code>TuneIndexEntry</code></td>
+              </tr>
+              <tr>
+                <td>Recommendations</td>
+                <td><code>getTuneRecommendations(slug)</code></td>
+                <td><code>compileTuneRecommendations(abc, index?, options?)</code></td>
+                <td><code>string[]</code></td>
+              </tr>
+              <tr>
+                <td>All <code>T:</code> instances</td>
+                <td>—</td>
+                <td><code>compileTuneAll(abc, options?)</code></td>
+                <td><code>readonly CompiledTuneInstance[]</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          <code>CompileAbcOptions</code> accepts <code>strictBarlines</code> (default <code>false</code>)
+          and <code>preserveExtendedFeTab</code> (default <code>false</code>). Invalid ABC or syllable
+          count mismatches throw <code>AbcCompileError</code>.
+        </p>
+      </section>
+
+      <section id="pkg-selection">
+        <h2><code>@integrated-psalter/selection</code></h2>
+        <p>
+          Handles human-readable psalm selections (like <code>Psalm 23:1-4; Belmont Irish</code>) and
+          powers helpful interactive menus for choosing psalms, parts, versions, verse ranges, and
+          matching tunes—while keeping user input clean, valid, and easy to edit.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subpath</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@integrated-psalter/selection</code></td>
+                <td>Re-exports all selection subpaths.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/selection/cst</code></td>
+                <td>Lossless lexer, CST parser (<code>parseCst</code>, <code>cstToString</code>), spans, and tokens (zero dep on <code>@integrated-psalter/data</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/selection/context</code></td>
+                <td>Cursor-offset <code>getContext</code>, <code>modifyFocus</code>, <code>clearTarget</code> (zero dep on <code>@integrated-psalter/data</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/selection/normalize</code></td>
+                <td>Canonical CST normalization, version inference, merging, and formatting.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/selection/concrete</code></td>
+                <td><code>ConcreteSelection</code>, <code>parseConcreteSelection</code>, <code>formatConcreteSelection</code>, <code>psalmTitleHeader</code>, and typed validation errors.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/selection/data</code></td>
+                <td><code>fetchPsalmSelectionData</code>, <code>PsalmSelectionData</code>, and <code>SelectionData</code> builders (stanza slicing, <code>{D|...}</code> carryover, Psalm 119 part remapping).</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Experiment with live CST trees and cursor contexts in the
+          <a href="/testers/selection-cst/">Selection CST Tester</a> and
+          <a href="/testers/selection-context/">Selection Context Tester</a>.
+        </p>
+      </section>
+
+      <section id="pkg-render-text">
+        <h2><code>@integrated-psalter/render-text</code></h2>
+        <p>
+          Delivers the best, ideal text rendering of the 1650 Scottish Metrical Psalter on the
+          internet—faithfully presenting dynamics, pronunciation marks, selahs, and proper metrical
+          indentation in either HTML or live DOM output.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subpath</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@integrated-psalter/render-text</code></td>
+                <td>Re-exports <code>dom</code> and <code>styles</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-text/model</code></td>
+                <td>Pure <code>TextDocument</code> model, <code>calcIndent</code>, <code>TextRenderOptions</code>, and builders (zero DOM deps).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-text/dom</code></td>
+                <td>Safe vanilla DOM renderer (<code>renderText</code>, no <code>innerHTML</code>).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-text/styles</code></td>
+                <td><code>TEXT_VIEW_CSS</code> string and idempotent <code>injectTextViewStyles</code> helper.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-text/styles.css</code></td>
+                <td>Standalone CSS stylesheet using CSS Grid + Subgrid.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Preview parchment/dark themes, toggles, and custom CSS overrides in the
+          <a href="/testers/render-text/">Text Render Tester</a>.
+        </p>
+      </section>
+
+      <section id="pkg-render-staff">
+        <h2><code>@integrated-psalter/render-staff</code></h2>
+        <p>
+          Engraves crisp, interactive SATB sheet music combining 1650 psalm lyrics with tunes—offering
+          flexible staff layouts, click-to-seek navigation, and synchronized audio playback.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subpath</th>
+                <th>Description</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>@integrated-psalter/render-staff</code></td>
+                <td>Re-exports <code>abc</code>, <code>abcjs</code>, <code>synth</code>, and <code>styles</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-staff/abc</code></td>
+                <td>Pure <code>buildAbc</code>, <code>calcStaffFormat</code>, <code>parseStaffPsalmStanzas</code>, <code>toSmallCaps</code> (zero DOM/<code>abcjs</code> deps).</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-staff/abcjs</code></td>
+                <td><code>renderAbc</code>, <code>renderAbcSync</code>, <code>scaleAbcjs</code>, <code>createAnimator</code>, <code>createSeeker</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-staff/synth</code></td>
+                <td><code>createSynth</code>, <code>createSelectionSynth</code>, <code>SynthAnimator</code>, <code>PlaybackState</code>, <code>renderAnimatedStaff</code>.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-staff/styles</code></td>
+                <td><code>STAFF_VIEW_CSS</code> string and idempotent <code>injectStaffViewStyles</code> helper.</td>
+              </tr>
+              <tr>
+                <td><code>@integrated-psalter/render-staff/styles.css</code></td>
+                <td>Standalone CSS stylesheet for <code>.abcjsStaffView</code> and playback note highlighting.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          Try different staff formats (<code>swa tb</code>, <code>sw a tb</code>, <code>sw</code>, <code>sa tb</code>, <code>sw a t b</code>),
+          scaling, click-to-seek, and Web Audio synth playback in the
+          <a href="/testers/render-staff/">Staff Render Tester</a>.
+        </p>
+      </section>
+    </article>
+  </div>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Integrated Psalter Library · <code>library.psalterapp.com</code></div>
+      <div class="footer-links">
+        <a href="/">Overview</a>
+        <a href="/examples/">Examples</a>
+        <a href="/testers/">Testers</a>
+        <a href="/license/">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,58 @@
+{
+  "name": "@integrated-psalter/data",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./metre": {
+      "types": "./dist/metre/index.d.ts",
+      "import": "./dist/metre/index.js"
+    },
+    "./psalm": {
+      "types": "./dist/psalm/index.d.ts",
+      "import": "./dist/psalm/index.js"
+    },
+    "./psalm/parse": {
+      "types": "./dist/psalm/parse.d.ts",
+      "import": "./dist/psalm/parse.js"
+    },
+    "./tune": {
+      "types": "./dist/tune/index.d.ts",
+      "import": "./dist/tune/index.js"
+    },
+    "./tune/parse": {
+      "types": "./dist/tune/parse.d.ts",
+      "import": "./dist/tune/parse.js"
+    },
+    "./tune/slug": {
+      "types": "./dist/tune/slug.d.ts",
+      "import": "./dist/tune/slug.js"
+    },
+    "./tune-compiler": {
+      "types": "./dist/tune-compiler/index.d.ts",
+      "import": "./dist/tune-compiler/index.js"
+    },
+    "./portion": {
+      "types": "./dist/portion/index.d.ts",
+      "import": "./dist/portion/index.js"
+    },
+    "./markup": {
+      "types": "./dist/markup/index.d.ts",
+      "import": "./dist/markup/index.js"
+    },
+    "./recommendations": {
+      "types": "./dist/recommendations/index.d.ts",
+      "import": "./dist/recommendations/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "docs",
+    "README.md"
+  ]
+}

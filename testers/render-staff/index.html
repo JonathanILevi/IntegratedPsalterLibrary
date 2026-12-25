@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scottish Metrical Psalter — Staff Render Tester</title>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/packages/render-staff/styles/staff-view.css">
+  <script src="/vendor/abcjs-basic-min.js"></script>
+  <script type="importmap">
+    {
+      "imports": {
+        "@integrated-psalter/data": "/packages/data/dist/index.js",
+        "@integrated-psalter/data/metre": "/packages/data/dist/metre/index.js",
+        "@integrated-psalter/data/psalm": "/packages/data/dist/psalm/index.js",
+        "@integrated-psalter/data/tune": "/packages/data/dist/tune/index.js",
+        "@integrated-psalter/data/portion": "/packages/data/dist/portion/index.js",
+        "@integrated-psalter/data/markup": "/packages/data/dist/markup/index.js",
+        "@integrated-psalter/data/recommendations": "/packages/data/dist/recommendations/index.js",
+        "@integrated-psalter/selection": "/packages/selection/dist/index.js",
+        "@integrated-psalter/selection/cst": "/packages/selection/dist/cst/index.js",
+        "@integrated-psalter/selection/context": "/packages/selection/dist/context/index.js",
+        "@integrated-psalter/selection/normalize": "/packages/selection/dist/normalize/index.js",
+        "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
+        "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
+        "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+        "@integrated-psalter/render-text/dom": "/packages/render-text/dist/dom/index.js",
+        "@integrated-psalter/render-text/styles": "/packages/render-text/dist/styles/index.js",
+        "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js",
+        "@integrated-psalter/render-staff/abc": "/packages/render-staff/dist/abc/index.js",
+        "@integrated-psalter/render-staff/abcjs": "/packages/render-staff/dist/abcjs/index.js",
+        "@integrated-psalter/render-staff/synth": "/packages/render-staff/dist/synth/index.js",
+        "@integrated-psalter/render-staff/styles": "/packages/render-staff/dist/styles/index.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --code-bg: #030712;
+      --psalter-paper: #fbf9f4;
+      --psalter-text: #1a1814;
+      --accent: #3b82f6;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 0.7rem 1.5rem;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-strong);
+    }
+
+    .app-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 360px;
+      min-width: 320px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .control-section {
+      padding: 0.95rem 1.1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.7rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-color);
+      margin-bottom: 0.3rem;
+    }
+
+    .text-input,
+    .select-input {
+      width: 100%;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      color: var(--text-strong);
+      padding: 0.48rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-family: inherit;
+    }
+
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-color);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.34rem 0;
+      font-size: 0.82rem;
+      cursor: pointer;
+      gap: 0.5rem;
+    }
+
+    input[type="checkbox"][switch].toggle-checkbox {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .no-native-switch .toggle-checkbox {
+      appearance: none;
+      width: 38px;
+      height: 20px;
+      background: #374151;
+      border-radius: 20px;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .no-native-switch .toggle-checkbox:checked {
+      background: var(--accent);
+    }
+
+    .no-native-switch .toggle-checkbox::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .no-native-switch .toggle-checkbox:checked::before {
+      transform: translateX(18px);
+    }
+
+    .number-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3rem 0;
+      font-size: 0.82rem;
+      gap: 0.6rem;
+    }
+
+    .number-input-row input[type="number"] {
+      width: 82px;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      color: var(--text-strong);
+      padding: 0.3rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-strong);
+      font-size: 0.78rem;
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .action-btn-primary {
+      background: rgba(59, 130, 246, 0.25);
+      border-color: rgba(59, 130, 246, 0.5);
+    }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #080c14;
+    }
+
+    .stage-tabs {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+      min-height: 44px;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 0.25rem;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-buttons::-webkit-scrollbar {
+      display: none;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.65rem 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text-strong);
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent-hover);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent-hover);
+    }
+
+    .playback-bar {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.35rem 0;
+    }
+
+    .stage-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    [role="tabpanel"] {
+      flex: 1;
+      min-height: 0;
+    }
+
+    [role="tabpanel"][hidden="until-found"] {
+      display: block;
+    }
+
+    .panel-inner {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .staff-view-container {
+      flex: 1;
+      padding: 1.75rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow-x: auto;
+      background: radial-gradient(circle at 50% 20%, rgba(30, 41, 59, 0.35) 0%, rgba(11, 15, 25, 0.85) 100%);
+    }
+
+    .psalter-paper {
+      color-scheme: light;
+      background-color: var(--psalter-paper);
+      color: var(--psalter-text);
+      fill: var(--psalter-text);
+      padding: 2rem 2.25rem;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      max-width: 100%;
+      overflow-x: auto;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dark-mode-preview .psalter-paper {
+      color-scheme: dark;
+      background-color: #171b26;
+      color: #f1f3f8;
+      fill: #f1f3f8;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .dark-mode-preview .abcjsStaffView .-highlight > :not(text) {
+      fill: #60a5fa;
+    }
+
+    .dark-mode-preview .abcjsStaffView .abcjs-lyric-prefix-1 {
+      fill: #94a3b8;
+    }
+
+    .code-view-container {
+      flex: 1;
+      padding: 1.25rem 1.5rem;
+      background: var(--code-bg);
+    }
+
+    .code-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
+    }
+
+    .code-block {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e5e7eb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      padding: 1.5rem;
+    }
+
+    .debug-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+
+    .debug-card-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .info-table td {
+      padding: 0.35rem 0.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .info-table td:first-child {
+      color: var(--text-muted);
+      width: 42%;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 0.75rem 1.15rem;
+      margin: 0.85rem 1.5rem 0;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+
+    footer {
+      padding: 0.45rem 1.5rem;
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="nav-back" href="/">← All Testers</a>
+      <h1>Scottish Metrical Psalter — Staff Render Tester</h1>
+      <span class="badge-pill badge-info">@integrated-psalter/render-staff</span>
+      <span id="header-status-badge"></span>
+    </div>
+    <button type="button" class="action-btn" id="theme-toggle-btn">🌙 Dark Paper</button>
+  </header>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="control-section">
+        <div class="section-title">
+          <span>Selection Query</span>
+          <span id="query-valid-badge"></span>
+        </div>
+        <div class="form-group">
+          <input
+            type="text"
+            id="selection-input"
+            class="text-input"
+            value="Psalm 23:1-4; Belmont Irish"
+            placeholder="e.g. Psalm 23:1-4; Belmont Irish"
+            aria-label="Selection query"
+          >
+        </div>
+        <span class="form-label" style="font-size: 0.74rem; color: var(--text-muted);">Presets:</span>
+        <div class="presets-grid" id="presets-grid"></div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title"><span>Staff &amp; Layout Options</span></div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-staff-format">Staff Format:</label>
+          <input type="text" id="input-staff-format" class="text-input" value="swa tb">
+          <div class="presets-grid" id="format-presets"></div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="input-synth-format">Synth Format:</label>
+          <input type="text" id="input-synth-format" class="text-input" value="satb">
+        </div>
+
+        <div class="number-input-row">
+          <label for="input-staff-width">Staff width (px):</label>
+          <input type="number" id="input-staff-width" min="300" max="2000" step="50" value="960">
+        </div>
+
+        <div class="number-input-row">
+          <label for="input-scale">Scale (<span id="scale-label">1.0</span>×):</label>
+          <input type="range" id="input-scale" min="0.4" max="2.0" step="0.05" value="1.0" style="flex: 1;">
+        </div>
+
+        <label class="toggle-row">
+          <span>One SVG per line</span>
+          <input type="checkbox" switch role="switch" id="toggle-one-svg" class="toggle-checkbox" checked>
+        </label>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title"><span>Lyrics &amp; Header Options</span></div>
+
+        <label class="toggle-row">
+          <span>Integrate Psalm Words</span>
+          <input type="checkbox" switch role="switch" id="toggle-integrate" class="toggle-checkbox" checked>
+        </label>
+
+        <label class="toggle-row">
+          <span>Dynamic Markings</span>
+          <input type="checkbox" switch role="switch" id="toggle-dynamics" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Pronunciation Marks</span>
+          <input type="checkbox" switch role="switch" id="toggle-prono" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Selah Markings</span>
+          <input type="checkbox" switch role="switch" id="toggle-selahs" class="toggle-checkbox">
+        </label>
+
+        <div class="form-group" style="margin-top: 0.6rem;">
+          <label class="form-label" for="select-lords-name">LORD's Name Style:</label>
+          <select id="select-lords-name" class="select-input">
+            <option value="normal" selected>Normal</option>
+            <option value="allCaps">All Caps</option>
+            <option value="smallCaps">Small Caps</option>
+          </select>
+        </div>
+
+        <label class="toggle-row">
+          <span>Hide All Titles</span>
+          <input type="checkbox" switch role="switch" id="toggle-hide-title" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Hide Psalm Title</span>
+          <input type="checkbox" switch role="switch" id="toggle-hide-psalm-title" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Hide Tune Title</span>
+          <input type="checkbox" switch role="switch" id="toggle-hide-tune-title" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Hide Metre</span>
+          <input type="checkbox" switch role="switch" id="toggle-hide-metre" class="toggle-checkbox">
+        </label>
+
+        <label class="toggle-row">
+          <span>Hide Composer/Origin</span>
+          <input type="checkbox" switch role="switch" id="toggle-hide-composer" class="toggle-checkbox">
+        </label>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <div class="stage-tabs">
+        <div class="tab-buttons" role="tablist" aria-label="Staff output views">
+          <button type="button" role="tab" id="tab-staff" aria-selected="true" tabindex="0">Visual Staff</button>
+          <button type="button" role="tab" id="tab-abc" aria-selected="false" tabindex="-1">Generated ABC</button>
+          <button type="button" role="tab" id="tab-details" aria-selected="false" tabindex="-1">Selection &amp; Tune Details</button>
+        </div>
+
+        <div class="playback-bar">
+          <button type="button" class="action-btn action-btn-primary" id="play-pause-btn" disabled>▶ Play</button>
+          <button type="button" class="action-btn" id="stop-btn" disabled>■ Stop</button>
+          <label style="display: inline-flex; align-items: center; gap: 0.3rem; font-size: 0.78rem; color: var(--text-muted); cursor: pointer;">
+            <input type="checkbox" id="toggle-loop">
+            Loop
+          </label>
+          <span class="badge-pill badge-info" id="playback-state-badge">stopped</span>
+        </div>
+      </div>
+
+      <div class="stage-content" id="stage-content">
+        <div id="error-banner-container"></div>
+
+        <div role="tabpanel" id="panel-staff" aria-labelledby="tab-staff" tabindex="0">
+          <div class="panel-inner">
+            <div class="staff-view-container">
+              <div class="psalter-paper" id="staff-paper"></div>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-abc" aria-labelledby="tab-abc" hidden="until-found">
+          <div class="panel-inner">
+            <div class="code-view-container">
+              <div class="code-toolbar">
+                <button type="button" class="action-btn" id="copy-abc-btn">📋 Copy ABC</button>
+              </div>
+              <pre class="code-block"><code id="abc-output"></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-details" aria-labelledby="tab-details" hidden="until-found">
+          <div class="panel-inner">
+            <div class="debug-grid" id="details-output"></div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div>Render Engine: <strong style="color: var(--accent-hover);">@integrated-psalter/render-staff (ABCJS + SynthAnimator)</strong></div>
+        <div>Click any note in the staff to seek playback.</div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="/dist/render-staff.js"></script>
+</body>
+</html>

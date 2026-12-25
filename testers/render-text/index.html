@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Scottish Metrical Psalter — Text Render Tester</title>
+  <link rel="stylesheet" href="/shared.css">
+  <link rel="stylesheet" href="/packages/render-text/styles/text-view.css">
+  <style id="custom-text-styles"></style>
+  <script type="importmap">
+    {
+      "imports": {
+        "@integrated-psalter/data": "/packages/data/dist/index.js",
+        "@integrated-psalter/data/metre": "/packages/data/dist/metre/index.js",
+        "@integrated-psalter/data/psalm": "/packages/data/dist/psalm/index.js",
+        "@integrated-psalter/data/tune": "/packages/data/dist/tune/index.js",
+        "@integrated-psalter/data/portion": "/packages/data/dist/portion/index.js",
+        "@integrated-psalter/data/markup": "/packages/data/dist/markup/index.js",
+        "@integrated-psalter/data/recommendations": "/packages/data/dist/recommendations/index.js",
+        "@integrated-psalter/selection": "/packages/selection/dist/index.js",
+        "@integrated-psalter/selection/cst": "/packages/selection/dist/cst/index.js",
+        "@integrated-psalter/selection/context": "/packages/selection/dist/context/index.js",
+        "@integrated-psalter/selection/normalize": "/packages/selection/dist/normalize/index.js",
+        "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
+        "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
+        "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+        "@integrated-psalter/render-text/dom": "/packages/render-text/dist/dom/index.js",
+        "@integrated-psalter/render-text/styles": "/packages/render-text/dist/styles/index.js",
+        "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js",
+        "@integrated-psalter/render-staff/abc": "/packages/render-staff/dist/abc/index.js",
+        "@integrated-psalter/render-staff/abcjs": "/packages/render-staff/dist/abcjs/index.js",
+        "@integrated-psalter/render-staff/synth": "/packages/render-staff/dist/synth/index.js",
+        "@integrated-psalter/render-staff/styles": "/packages/render-staff/dist/styles/index.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --code-bg: #030712;
+      --psalter-paper: #fbf9f4;
+      --psalter-text: #1a1814;
+      --accent: #3b82f6;
+    }
+
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 0.7rem 1.5rem;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.75rem;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      font-size: 1.1rem;
+      font-weight: 700;
+      margin: 0;
+      color: var(--text-strong);
+    }
+
+    .app-container {
+      flex: 1;
+      display: flex;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 360px;
+      min-width: 320px;
+      background: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .control-section {
+      padding: 1rem 1.1rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .section-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .form-group {
+      margin-bottom: 0.75rem;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--text-color);
+      margin-bottom: 0.3rem;
+    }
+
+    .text-input,
+    .select-input,
+    .css-textarea {
+      width: 100%;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      color: var(--text-strong);
+      padding: 0.5rem 0.7rem;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      font-family: inherit;
+    }
+
+    .css-textarea {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      min-height: 180px;
+      resize: vertical;
+    }
+
+    .presets-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-top: 0.45rem;
+    }
+
+    .preset-chip {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-color);
+      font-size: 0.74rem;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .preset-chip:hover {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.4rem 0;
+      font-size: 0.83rem;
+      cursor: pointer;
+      gap: 0.5rem;
+    }
+
+    /* Native <input type="checkbox" switch> styling */
+    input[type="checkbox"][switch].toggle-checkbox {
+      accent-color: var(--accent);
+      margin: 0;
+      cursor: pointer;
+    }
+
+    input[type="checkbox"][switch].toggle-checkbox:focus-visible {
+      outline: 2px solid var(--accent-hover);
+      outline-offset: 3px;
+    }
+
+    /* Fallback toggle switch styling when native switch attribute is unsupported */
+    .no-native-switch .toggle-checkbox {
+      appearance: none;
+      width: 38px;
+      height: 20px;
+      background: #374151;
+      border-radius: 20px;
+      position: relative;
+      flex-shrink: 0;
+      transition: background 0.2s ease;
+    }
+
+    .no-native-switch .toggle-checkbox:checked {
+      background: var(--accent);
+    }
+
+    .no-native-switch .toggle-checkbox::before {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .no-native-switch .toggle-checkbox:checked::before {
+      transform: translateX(18px);
+    }
+
+    .number-input-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.3rem 0;
+      font-size: 0.82rem;
+    }
+
+    .number-input-row input {
+      width: 66px;
+      background: #0d1322;
+      border: 1px solid var(--border-color);
+      color: var(--text-strong);
+      padding: 0.3rem 0.45rem;
+      border-radius: 4px;
+      font-size: 0.82rem;
+      text-align: center;
+    }
+
+    .action-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: var(--text-strong);
+      font-size: 0.78rem;
+      padding: 0.35rem 0.7rem;
+      border-radius: 5px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .action-btn:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.28);
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    details > summary {
+      cursor: pointer;
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: var(--text-muted);
+      list-style-position: inside;
+    }
+
+    details[open] > summary {
+      margin-bottom: 0.65rem;
+    }
+
+    .main-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      background: #080c14;
+    }
+
+    .stage-tabs {
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0 1rem;
+      height: 44px;
+      gap: 0.5rem;
+      flex-shrink: 0;
+    }
+
+    .tab-buttons {
+      display: flex;
+      gap: 0.25rem;
+      height: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .tab-buttons::-webkit-scrollbar {
+      display: none;
+    }
+
+    [role="tab"] {
+      position: relative;
+      flex: none;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      padding: 0.6rem 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    [role="tab"]:hover {
+      color: var(--text-strong);
+    }
+
+    [role="tab"][aria-selected="true"] {
+      color: var(--accent-hover);
+    }
+
+    [role="tab"][aria-selected="true"]::after {
+      content: "";
+      position: absolute;
+      inset: auto 0 0;
+      border-block-end: 3px solid var(--accent-hover);
+    }
+
+    .stage-content {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Tabpanel elements carry no padding/border/background per hidden="until-found" guidance */
+    [role="tabpanel"] {
+      flex: 1;
+      min-height: 0;
+    }
+
+    [role="tabpanel"][hidden="until-found"] {
+      display: block;
+    }
+
+    .panel-inner {
+      min-height: 100%;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .psalter-view-container {
+      flex: 1;
+      padding: 2rem 1.5rem;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      background: radial-gradient(circle at 50% 20%, rgba(30, 41, 59, 0.35) 0%, rgba(11, 15, 25, 0.85) 100%);
+    }
+
+    .psalter-paper {
+      color-scheme: light;
+      background-color: var(--psalter-paper);
+      color: var(--psalter-text);
+      font-family: Georgia, "Times New Roman", serif;
+      padding: 3rem 3.5rem;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      min-width: min(520px, 100%);
+      max-width: 760px;
+      width: 100%;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .dark-mode-preview .psalter-paper {
+      color-scheme: dark;
+      background-color: #171b26;
+      color: #f1f3f8;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .code-view-container {
+      flex: 1;
+      padding: 1.25rem 1.5rem;
+      background: var(--code-bg);
+    }
+
+    .code-toolbar {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 0.75rem;
+    }
+
+    .code-block {
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.55;
+      color: #e5e7eb;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .debug-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.15rem;
+      padding: 1.5rem;
+    }
+
+    .debug-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.1rem;
+    }
+
+    .debug-card-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+    }
+
+    .info-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+
+    .info-table td {
+      padding: 0.35rem 0.2rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .info-table td:first-child {
+      color: var(--text-muted);
+      width: 42%;
+    }
+
+    .error-banner {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      color: #fca5a5;
+      padding: 0.75rem 1.15rem;
+      margin: 0.85rem 1.5rem 0;
+      border-radius: 6px;
+      font-size: 0.84rem;
+    }
+
+    footer {
+      padding: 0.45rem 1.5rem;
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="nav-back" href="/">← All Testers</a>
+      <h1>Scottish Metrical Psalter — Text Render Tester</h1>
+      <span class="badge-pill badge-info">@integrated-psalter/render-text</span>
+      <span id="header-status-badge"></span>
+    </div>
+    <button type="button" class="action-btn" id="theme-toggle-btn">🌙 Dark Paper</button>
+  </header>
+
+  <div class="app-container">
+    <aside class="sidebar">
+      <div class="control-section">
+        <div class="section-title">
+          <span>Selection Query</span>
+          <span id="query-valid-badge"></span>
+        </div>
+        <div class="form-group">
+          <input
+            type="text"
+            id="selection-input"
+            class="text-input"
+            value="Psalm 23"
+            placeholder="e.g. Psalm 23 or 23:1-3; Belmont Irish"
+            aria-label="Selection query"
+          >
+        </div>
+        <span class="form-label" style="font-size: 0.74rem; color: var(--text-muted);">Common Presets:</span>
+        <div class="presets-grid" id="presets-grid"></div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title"><span>Engine Entrypoints</span></div>
+        <div style="font-size: 0.76rem; color: var(--text-muted); margin-bottom: 0.6rem; line-height: 1.4;">
+          Visual preview uses <code>renderText()</code>. HTML tab inspects its <code>outerHTML</code>.
+        </div>
+        <div class="btn-row">
+          <button type="button" class="action-btn" id="run-async-render-btn" style="flex: 1;">
+            ⚡ Test fetch + renderText()
+          </button>
+          <button type="button" class="action-btn" id="clear-cache-btn">Clear Cache</button>
+        </div>
+        <div id="async-render-status" style="font-size: 0.74rem; margin-top: 0.45rem;"></div>
+      </div>
+
+      <div class="control-section">
+        <div class="section-title"><span>Text Render Options</span></div>
+
+        <label class="toggle-row">
+          <span>Dynamic Markings ({d|...}, {D|...})</span>
+          <input type="checkbox" switch role="switch" id="toggle-dynamics" class="toggle-checkbox" checked>
+        </label>
+
+        <label class="toggle-row">
+          <span>Pronunciation Marks ({m|...}, em-dash)</span>
+          <input type="checkbox" switch role="switch" id="toggle-prono" class="toggle-checkbox" checked>
+        </label>
+
+        <label class="toggle-row">
+          <span>Selah Markings ({s|...})</span>
+          <input type="checkbox" switch role="switch" id="toggle-selahs" class="toggle-checkbox" checked>
+        </label>
+
+        <div class="form-group" style="margin-top: 0.75rem;">
+          <label class="form-label" for="select-grouping">Stanza Grouping:</label>
+          <select id="select-grouping" class="select-input">
+            <option value="selection" selected>Selection</option>
+            <option value="psalm">Psalm</option>
+            <option value="none">None</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="select-indent666688">66 66 88 Metre Indent:</label>
+          <select id="select-indent666688" class="select-input">
+            <option value="secondHalf" selected>Second Half</option>
+            <option value="offLines">Off-Lines</option>
+            <option value="both">Both</option>
+          </select>
+        </div>
+
+        <div class="number-input-row">
+          <label for="input-offline-indent">Off-line indent spaces:</label>
+          <input type="number" id="input-offline-indent" min="0" max="20" value="8">
+        </div>
+
+        <div class="number-input-row">
+          <label for="input-lm-indent">LM line indent spaces:</label>
+          <input type="number" id="input-lm-indent" min="0" max="20" value="0">
+        </div>
+      </div>
+
+      <div class="control-section">
+        <details>
+          <summary>Custom CSS Overrides</summary>
+          <textarea id="custom-css-input" class="css-textarea" spellcheck="false" aria-label="Custom CSS overrides"></textarea>
+          <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+            <button type="button" class="action-btn" id="reset-css-btn">Reset CSS</button>
+          </div>
+        </details>
+      </div>
+
+      <div class="control-section" style="flex: 1;">
+        <div class="section-title"><span>Selection Info</span></div>
+        <div id="selection-info" style="font-size: 0.82rem; line-height: 1.55;"></div>
+      </div>
+    </aside>
+
+    <main class="main-stage">
+      <div class="stage-tabs">
+        <div class="tab-buttons" role="tablist" aria-label="Render output views">
+          <button type="button" role="tab" id="tab-preview" aria-selected="true" tabindex="0">Visual Preview</button>
+          <button type="button" role="tab" id="tab-html" aria-selected="false" tabindex="-1">Rendered HTML</button>
+          <button type="button" role="tab" id="tab-details" aria-selected="false" tabindex="-1">Selection &amp; Data Details</button>
+          <button type="button" role="tab" id="tab-json" aria-selected="false" tabindex="-1">PsalmSelectionData JSON</button>
+        </div>
+      </div>
+
+      <div class="stage-content" id="stage-content">
+        <div id="error-banner-container"></div>
+
+        <div role="tabpanel" id="panel-preview" aria-labelledby="tab-preview" tabindex="0">
+          <div class="panel-inner">
+            <div class="psalter-view-container">
+              <div class="psalter-paper" id="psalter-paper"></div>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-html" aria-labelledby="tab-html" hidden="until-found">
+          <div class="panel-inner">
+            <div class="code-view-container">
+              <div class="code-toolbar">
+                <button type="button" class="action-btn" id="copy-html-btn">📋 Copy HTML</button>
+              </div>
+              <pre class="code-block"><code id="html-output"></code></pre>
+            </div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-details" aria-labelledby="tab-details" hidden="until-found">
+          <div class="panel-inner">
+            <div class="debug-grid" id="details-output"></div>
+          </div>
+        </div>
+
+        <div role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden="until-found">
+          <div class="panel-inner">
+            <div class="code-view-container">
+              <div class="code-toolbar">
+                <button type="button" class="action-btn" id="copy-json-btn">📋 Copy JSON</button>
+              </div>
+              <pre class="code-block"><code id="json-output"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <footer>
+        <div>Render Engine: <strong style="color: var(--accent-hover);">@integrated-psalter/render-text (DOM)</strong></div>
+        <div id="footer-options-summary"></div>
+      </footer>
+    </main>
+  </div>
+
+  <script type="module" src="/dist/render-text.js"></script>
+</body>
+</html>

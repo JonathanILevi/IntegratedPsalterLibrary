@@ -1,0 +1,48 @@
+/** Standalone stylesheet for staff notation rendered by `@integrated-psalter/render-staff`. */
+export const STAFF_VIEW_CSS = `svg.abcjsStaffView,
+.abcjsStaffView > svg {
+  display: block;
+  margin-inline: auto;
+  fill: inherit;
+}
+
+.abcjsStaffView path,
+.abcjsStaffView text {
+  fill: inherit;
+}
+
+.abcjs-rhythm {
+  font-style: normal;
+}
+
+.abcjsStaffView .abcjs-lyric-prefix-1 {
+  font-size: 15px;
+  transform: translateY(-0.2em);
+  fill: #666;
+}
+
+@media not print {
+  .abcjsStaffView .-highlight > :not(text) {
+    fill: #00b;
+  }
+}
+`;
+
+const STYLE_ELEMENT_ID = 'integrated-psalter-staff-view-styles';
+
+/** Idempotently injects {@link STAFF_VIEW_CSS} into `document.head`. */
+export function injectStaffViewStyles(doc?: Document): HTMLStyleElement | null {
+  const target = doc ?? (typeof globalThis.document !== 'undefined' ? globalThis.document : undefined);
+  if (!target?.head) {
+    return null;
+  }
+  const existing = target.getElementById(STYLE_ELEMENT_ID);
+  if (existing && existing.tagName.toLowerCase() === 'style') {
+    return existing as HTMLStyleElement;
+  }
+  const style = target.createElement('style');
+  style.id = STYLE_ELEMENT_ID;
+  style.textContent = STAFF_VIEW_CSS;
+  target.head.appendChild(style);
+  return style;
+}

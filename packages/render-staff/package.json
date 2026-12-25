@@ -1,0 +1,47 @@
+{
+  "name": "@integrated-psalter/render-staff",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "dependencies": {
+    "@integrated-psalter/data": "0.1.0",
+    "@integrated-psalter/selection": "0.1.0"
+  },
+  "peerDependencies": {
+    "abcjs": "^6.0.0"
+  },
+  "peerDependenciesMeta": {
+    "abcjs": {
+      "optional": true
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./abc": {
+      "types": "./dist/abc/index.d.ts",
+      "import": "./dist/abc/index.js"
+    },
+    "./abcjs": {
+      "types": "./dist/abcjs/index.d.ts",
+      "import": "./dist/abcjs/index.js"
+    },
+    "./synth": {
+      "types": "./dist/synth/index.d.ts",
+      "import": "./dist/synth/index.js"
+    },
+    "./styles": {
+      "types": "./dist/styles/index.d.ts",
+      "import": "./dist/styles/index.js"
+    },
+    "./styles.css": "./styles/staff-view.css"
+  },
+  "files": [
+    "dist",
+    "styles",
+    "README.md"
+  ]
+}

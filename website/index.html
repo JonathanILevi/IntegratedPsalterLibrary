@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Integrated Psalter Library — 1650 Scottish Metrical Psalter for the Web</title>
+  <meta name="description" content="The original integrated psalm tune renderer — and still the most featureful. Access the most extensive source of psalm tunes and the most featureful 1650 Scottish Metrical Psalter text.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/brand-icon.svg" alt="" width="22" height="28">
+        <span>Integrated Psalter Library</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/" aria-current="page">Overview</a>
+        <a class="nav-link" href="/docs/">Docs</a>
+        <a class="nav-link" href="/examples/">Examples</a>
+        <a class="nav-link" href="/playground/">Playground</a>
+        <a class="nav-link" href="/testers/">Interactive Testers</a>
+        <a class="nav-link" href="/license/">License</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light theme">☀️ Light</button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="container hero-inner">
+        <img class="hero-logo" src="/assets/logo.svg" alt="Integrated Psalter Library">
+        <span class="badge">Permissive License · Free to Use with Attribution</span>
+        <h1>The original integrated psalm tune renderer — and still the most featureful.</h1>
+        <p class="hero-lead">
+          Access the most extensive collection of psalm tunes and the most featureful 1650 psalm text
+          on the internet, make choosing psalms effortless with human-readable selections and interactive menus,
+          and present the ideal text and SATB sheet music experience.
+        </p>
+
+        <div class="hero-cta">
+          <a class="btn btn-primary" href="/docs/">Read the Docs</a>
+          <a class="btn btn-secondary" href="/examples/">Browse Examples</a>
+          <a class="btn btn-secondary" href="/testers/">Try Interactive Testers →</a>
+        </div>
+
+        <div class="hero-stats" aria-label="Library highlights">
+          <div class="stat">
+            <div class="stat-value">163</div>
+            <div class="stat-label">Psalms &amp; Versions</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">456</div>
+            <div class="stat-label">Canonical Tunes</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">4</div>
+            <div class="stat-label">Focused Packages</div>
+          </div>
+          <div class="stat">
+            <div class="stat-value">100%</div>
+            <div class="stat-label">Offline-Capable</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>What the layers are for</h2>
+          <p>
+            Use the full stack together or pick only the layer your project needs—from
+            psalm and tune data to interactive selection menus and publication-quality rendering.
+          </p>
+        </div>
+
+        <div class="pipeline">
+          <div class="pipeline-step">
+            <span class="pipeline-num">Data</span>
+            <h3><code>@integrated-psalter/data</code></h3>
+            <p>
+              Connects to a private data site hosting the most extensive source of psalm tunes on
+              the internet and the most featureful 1650 psalm text—with smart psalm–tune pairings,
+              metre matching, and offline availability.
+            </p>
+          </div>
+
+          <div class="pipeline-step">
+            <span class="pipeline-num">Selection</span>
+            <h3><code>@integrated-psalter/selection</code></h3>
+            <p>
+              Handles human-readable psalm selections (like <code>Psalm 23:1-4; Belmont Irish</code>) and
+              drives helpful interactive menus for picking psalms, parts, versions, verses, and
+              matching tunes as users type or click.
+            </p>
+          </div>
+
+          <div class="pipeline-step">
+            <span class="pipeline-num">Presentation</span>
+            <h3><code>render-text</code> &amp; <code>render-staff</code></h3>
+            <p>
+              Deliver the ideal text rendering of the 1650 Psalter on the internet and crisp,
+              interactive SATB sheet music with synchronized audio playback and note-following.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Packages</h2>
+          <p>Explore what each package in the Integrated Psalter Library brings to your project.</p>
+        </div>
+
+        <div class="card-grid">
+          <a class="card" href="/docs/#pkg-data">
+            <h3 class="card-title">@integrated-psalter/data</h3>
+            <p class="card-desc">
+              Your gateway to a private data site with the most extensive collection of psalm tunes
+              online and richly annotated 1650 psalm text, plus tune recommendations and offline support.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Psalms</span>
+              <span class="tag">Tunes</span>
+              <span class="tag">Recommendations</span>
+              <span class="tag">Offline</span>
+            </div>
+          </a>
+
+          <a class="card" href="/docs/#pkg-selection">
+            <h3 class="card-title">@integrated-psalter/selection</h3>
+            <p class="card-desc">
+              Built for dealing with human-readable selections and creating helpful interactive menus
+              for selecting psalms, parts, versions, verse ranges, and tunes—complete with smart validation and cleanup.
+            </p>
+            <div class="tag-row">
+              <span class="tag">Human-Readable</span>
+              <span class="tag">Interactive Menus</span>
+              <span class="tag">Validation</span>
+            </div>
+          </a>
+
+          <a class="card" href="/docs/#pkg-render-text">
+            <h3 class="card-title">@integrated-psalter/render-text</h3>
+            <p class="card-desc">
+              The best, ideal text rendering of the 1650 Scottish Metrical Psalter on the internet—faithfully
+              handling dynamics, pronunciation marks, selahs, metrical indentation, and clean typography.
+            </p>
+            <div class="tag-row">
+              <span class="tag">1650 Psalter</span>
+              <span class="tag">Typography</span>
+              <span class="tag">HTML &amp; DOM</span>
+            </div>
+          </a>
+
+          <a class="card" href="/docs/#pkg-render-staff">
+            <h3 class="card-title">@integrated-psalter/render-staff</h3>
+            <p class="card-desc">
+              Engrave crisp SATB sheet music with integrated psalm lyrics, flexible staff layouts,
+              click-to-seek navigation, and built-in audio playback that highlights each note as it plays.
+            </p>
+            <div class="tag-row">
+              <span class="tag">SATB Notation</span>
+              <span class="tag">Lyrics Integration</span>
+              <span class="tag">Audio Playback</span>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container split-grid">
+        <div>
+          <h2>Quick start</h2>
+          <p style="color: var(--text-muted); margin-bottom: 1.25rem;">
+            Take a human-readable psalm request, fetch the richest 1650 text from the private data
+            service, and render it directly onto your page in just a few lines of code.
+          </p>
+          <p style="color: var(--text-muted); margin-bottom: 1.5rem;">
+            Available under a <a href="/license/">permissive license</a>—free to use in church websites,
+            worship apps, study tools, and personal projects with a simple attribution.
+          </p>
+          <div style="display: flex; flex-wrap: wrap; gap: 0.65rem;">
+            <a class="btn btn-primary" href="/docs/#getting-started">Getting Started Guide</a>
+            <a class="btn btn-secondary" href="/license/">View License</a>
+          </div>
+        </div>
+
+        <div data-quickstart>
+          <div class="qs-controls">
+            <div class="qs-group" role="tablist" aria-label="Render mode">
+              <button type="button" class="qs-tab active" role="tab" aria-selected="true" data-qs-mode="text">Text</button>
+              <button type="button" class="qs-tab" role="tab" aria-selected="false" data-qs-mode="staff">Staff</button>
+            </div>
+            <div class="qs-group" role="group" aria-label="Example detail">
+              <button type="button" class="qs-tab active" aria-pressed="true" data-qs-size="short">Short</button>
+              <button type="button" class="qs-tab" aria-pressed="false" data-qs-size="long">Long</button>
+            </div>
+          </div>
+
+          <div class="code-block" data-qs-panel="text-short">
+            <div class="code-header">
+              <span>text-short.js</span>
+              <div class="code-actions">
+                <a class="playground-link" href="/playground/?example=text-short">Open in Playground →</a>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+            </div>
+            <pre><code>import { fetchPsalmSelectionData } from '@integrated-psalter/selection/data';
+import { injectTextViewStyles, renderText } from '@integrated-psalter/render-text';
+
+injectTextViewStyles();
+
+const data = await fetchPsalmSelectionData('Psalm 23:1-4');
+document.getElementById('output').appendChild(renderText(data));</code></pre>
+          </div>
+
+          <div class="code-block" data-qs-panel="text-long" hidden>
+            <div class="code-header">
+              <span>text-long.js</span>
+              <div class="code-actions">
+                <a class="playground-link" href="/playground/?example=text-long">Open in Playground →</a>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+            </div>
+            <pre><code>import { parseCst } from '@integrated-psalter/selection/cst';
+import { resolveSelection } from '@integrated-psalter/selection/concrete';
+import { fetchPsalmSelectionData } from '@integrated-psalter/selection/data';
+import { injectTextViewStyles, renderText } from '@integrated-psalter/render-text';
+
+injectTextViewStyles();
+
+const selection = parseCst('Psalm 23:1-4');
+const concreteSelection = resolveSelection(selection);
+const data = await fetchPsalmSelectionData(concreteSelection);
+
+// Browser DOM (no innerHTML)
+const el = renderText(data, {
+  dynamics: true,
+  pronoMarks: true,
+  selahs: true,
+  groupStanzas: 'selection',
+});
+document.getElementById('output').appendChild(el);</code></pre>
+          </div>
+
+          <div class="code-block" data-qs-panel="staff-short" hidden>
+            <div class="code-header">
+              <span>staff-short.js</span>
+              <div class="code-actions">
+                <a class="playground-link" href="/playground/?example=staff-short">Open in Playground →</a>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+            </div>
+            <pre><code>import { fetchSelectionData } from '@integrated-psalter/selection/data';
+import { buildAbc, injectStaffViewStyles, renderAbc } from '@integrated-psalter/render-staff';
+
+injectStaffViewStyles();
+
+const { psalmData, tuneData } = await fetchSelectionData('Psalm 23:1-4; Belmont Irish');
+const abc = buildAbc(tuneData, psalmData);
+const { element } = await renderAbc(abc);
+document.getElementById('output').appendChild(element);</code></pre>
+          </div>
+
+          <div class="code-block" data-qs-panel="staff-long" hidden>
+            <div class="code-header">
+              <span>staff-long.js</span>
+              <div class="code-actions">
+                <a class="playground-link" href="/playground/?example=staff-long">Open in Playground →</a>
+                <button type="button" class="copy-btn">Copy</button>
+              </div>
+            </div>
+            <pre><code>import { loadPsalm } from '@integrated-psalter/data/psalm';
+import { loadTune } from '@integrated-psalter/data/tune';
+import { parseConcreteSelection } from '@integrated-psalter/selection/concrete';
+import {
+  buildAbc,
+  injectStaffViewStyles,
+  renderAnimatedStaff,
+} from '@integrated-psalter/render-staff';
+
+injectStaffViewStyles();
+
+const selection = parseConcreteSelection('Psalm 23:1-4; Belmont Irish');
+const [tuneData, psalmDatas] = await Promise.all([
+  loadTune(selection.tune),
+  Promise.all(selection.portions.map((p) => loadPsalm(p.psalm))),
+]);
+
+const abc = buildAbc(
+  tuneData,
+  {
+    title: selection.psalmTitle?.psalmTitle,
+    portions: selection.portions.map((p, i) => ({
+      psalmData: psalmDatas[i],
+      stanzaFrom: p.stanzaRange.start,
+      stanzaTo: p.stanzaRange.end,
+    })),
+  },
+  {
+    staffFormat: 'swa tb',
+    integrate: true,
+    dynamics: true,
+    lordsName: 'smallCaps',
+  },
+);
+
+const result = await renderAnimatedStaff(
+  abc,
+  () => buildAbc(tuneData, null, { integrate: false, staffFormat: 'satb' }),
+  { staffWidth: 960, scale: 1.0 },
+  { staffFormat: 'satb' },
+);
+
+const playBtn = document.createElement('button');
+playBtn.textContent = 'Play';
+playBtn.onclick = () => result.controller.play();
+
+const stopBtn = document.createElement('button');
+stopBtn.textContent = 'Stop';
+stopBtn.onclick = () => result.controller.stop();
+
+const output = document.getElementById('output');
+output.append(playBtn, ' ', stopBtn, result.element);</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>Interactive Testers</h2>
+          <p>
+            See every layer in action right in your browser at
+            <a href="/testers/"><code>library.psalterapp.com/testers</code></a>.
+          </p>
+        </div>
+
+        <div class="card-grid">
+          <a class="card" href="/testers/render-text/">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title card-title-sans">1650 Text Preview</h3>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">(Text Render Tester)</div>
+              </div>
+              <span class="badge badge-success">Live</span>
+            </div>
+            <p class="card-desc">
+              See the ideal 1650 text rendering on parchment or dark paper, toggle dynamics,
+              pronunciation marks, and selahs, and customize styling live.
+            </p>
+          </a>
+
+          <a class="card" href="/testers/render-staff/">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title card-title-sans">Sheet Music &amp; Playback</h3>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">(Staff Render Tester)</div>
+              </div>
+              <span class="badge badge-success">Live</span>
+            </div>
+            <p class="card-desc">
+              Pair any psalm with any tune for SATB sheet music, switch voice layouts,
+              click any note to jump, and listen with synchronized playback.
+            </p>
+          </a>
+
+          <a class="card" href="/testers/selection-context/">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title card-title-sans">Interactive Selection Menus</h3>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">(Selection Context &amp; Live Title)</div>
+              </div>
+              <span class="badge badge-success">Live</span>
+            </div>
+            <p class="card-desc">
+              Try helpful, bidirectional Psalm, Part, Version, Verse, and Tune menus that stay
+              in sync with a human-readable selection bar.
+            </p>
+          </a>
+
+          <a class="card" href="/testers/selection-cst/">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 0.5rem;">
+              <div>
+                <h3 class="card-title card-title-sans">Selection Inspector</h3>
+                <div style="font-size: 0.8rem; color: var(--text-muted);">(Selection CST Tester)</div>
+              </div>
+              <span class="badge badge-success">Live</span>
+            </div>
+            <p class="card-desc">
+              Explore how any human-readable psalm query is understood, normalized into clean
+              canonical form, and edited safely without losing user input.
+            </p>
+          </a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Integrated Psalter Library · <code>library.psalterapp.com</code> · <a href="/license/">Permissive License</a></div>
+      <div class="footer-links">
+        <a href="/docs/">Documentation</a>
+        <a href="/examples/">Examples</a>
+        <a href="/playground/">Playground</a>
+        <a href="/testers/">Testers</a>
+        <a href="/license/">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js"></script>
+</body>
+</html>

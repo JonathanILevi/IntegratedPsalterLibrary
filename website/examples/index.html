@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examples — Integrated Psalter Library</title>
+  <meta name="description" content="Copy-ready JavaScript examples for @integrated-psalter/data, selection parsing, text rendering, and staff playback.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/brand-icon.svg" alt="" width="22" height="28">
+        <span>Integrated Psalter Library</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/">Overview</a>
+        <a class="nav-link" href="/docs/">Docs</a>
+        <a class="nav-link" href="/examples/" aria-current="page">Examples</a>
+        <a class="nav-link" href="/playground/">Playground</a>
+        <a class="nav-link" href="/testers/">Interactive Testers</a>
+        <a class="nav-link" href="/license/">License</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light theme">☀️ Light</button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-banner">
+    <div class="container">
+      <span class="badge">Examples</span>
+      <h1>Practical Code Examples</h1>
+      <p>
+        Copy-ready patterns for loading psalm and tune data, compiling ABC notation synchronously,
+        parsing selections, and rendering text or interactive SATB staves.
+      </p>
+    </div>
+  </div>
+
+  <main class="container" style="padding-top: 2.5rem; padding-bottom: 4rem;">
+    <article class="example-card">
+      <div class="example-head">
+        <h2>1. Render Psalm Text</h2>
+        <span class="badge">@integrated-psalter/render-text</span>
+      </div>
+      <p>
+        Use <code>renderText()</code> to render safe vanilla DOM elements without <code>innerHTML</code>,
+        with options for dynamics, pronunciation marks, selahs, and stanza grouping.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>render-text.js</span>
+          <div class="code-actions">
+            <a class="playground-link" href="/playground/?example=render-text">Open in Playground →</a>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+        </div>
+        <pre><code>import { fetchPsalmSelectionData } from '@integrated-psalter/selection/data';
+import { injectTextViewStyles, renderText } from '@integrated-psalter/render-text';
+
+injectTextViewStyles();
+
+const data = await fetchPsalmSelectionData('Psalm 23:1-3; Belmont Irish');
+
+// Browser DOM (no innerHTML)
+const el = renderText(data, {
+  dynamics: true,
+  pronoMarks: true,
+  selahs: true,
+  groupStanzas: 'selection',
+});
+document.getElementById('output').appendChild(el);</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/playground/?example=render-text">Run in Playground →</a>
+        <a href="/testers/render-text/">Open in Text Render Tester →</a>
+      </div>
+    </article>
+
+    <article class="example-card">
+      <div class="example-head">
+        <h2>2. Render Interactive SATB Staff &amp; Web Audio Synth</h2>
+        <span class="badge">@integrated-psalter/render-staff</span>
+      </div>
+      <p>
+        Render a psalm paired with a tune as responsive SVGs via ABCJS, complete with click-to-seek
+        and synchronized Web Audio playback.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>render-staff.js</span>
+          <div class="code-actions">
+            <a class="playground-link" href="/playground/?example=render-staff">Open in Playground →</a>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+        </div>
+        <pre><code>import { loadPsalm } from '@integrated-psalter/data/psalm';
+import { loadTune } from '@integrated-psalter/data/tune';
+import { parseConcreteSelection } from '@integrated-psalter/selection/concrete';
+import {
+  buildAbc,
+  injectStaffViewStyles,
+  renderAnimatedStaff,
+} from '@integrated-psalter/render-staff';
+
+injectStaffViewStyles();
+
+const selection = parseConcreteSelection('Psalm 100a; Old 100th Irish');
+const [tuneData, psalmDatas] = await Promise.all([
+  loadTune(selection.tune),
+  Promise.all(selection.portions.map((p) => loadPsalm(p.psalm))),
+]);
+
+const abc = buildAbc(
+  tuneData,
+  {
+    title: selection.psalmTitle?.psalmTitle,
+    portions: selection.portions.map((p, i) => ({
+      psalmData: psalmDatas[i],
+      stanzaFrom: p.stanzaRange.start,
+      stanzaTo: p.stanzaRange.end,
+    })),
+  },
+  {
+    staffFormat: 'swa tb',
+    integrate: true,
+    lordsName: 'smallCaps',
+  },
+);
+
+const result = await renderAnimatedStaff(
+  abc,
+  () => buildAbc(tuneData, null, { integrate: false, staffFormat: 'satb' }),
+  { staffWidth: 960, scale: 1.0 },
+  { staffFormat: 'satb' },
+);
+
+// Playback requires a user gesture in browsers
+const playBtn = document.createElement('button');
+playBtn.textContent = 'Play';
+playBtn.onclick = () => result.controller.play();
+
+const stopBtn = document.createElement('button');
+stopBtn.textContent = 'Stop';
+stopBtn.onclick = () => result.controller.stop();
+
+const output = document.getElementById('output');
+output.append(playBtn, ' ', stopBtn, result.element);</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/playground/?example=render-staff">Run in Playground →</a>
+        <a href="/testers/render-staff/">Open in Staff Render Tester →</a>
+      </div>
+    </article>
+
+    <article class="example-card">
+      <div class="example-head">
+        <h2>3. Parse CST, Normalize &amp; Edit by Cursor Offset</h2>
+        <span class="badge">@integrated-psalter/selection</span>
+      </div>
+      <p>
+        The CST parser preserves every character and span for lossless round-tripping.
+        Combine it with <code>getContext</code> to power autocomplete menus and focus highlights.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>selection-editing.js</span>
+          <div class="code-actions">
+            <a class="playground-link" href="/playground/?example=selection-editing">Open in Playground →</a>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+        </div>
+        <pre><code>import { cstToString, parseCst } from '@integrated-psalter/selection/cst';
+import { getContext } from '@integrated-psalter/selection/context';
+import { normalizeSelection } from '@integrated-psalter/selection/normalize';
+
+const raw = 'ps 23:1-4; belmont irish';
+const cst = parseCst(raw);
+
+// Lossless round-trip
+console.log('Lossless round-trip:', cstToString(cst) === raw);
+
+// Canonical normalization
+console.log('Normalized:', normalizeSelection(raw));
+
+// Cursor context at offset 5 (inside "23")
+const ctx = getContext(raw, 5);
+console.log('Context focus at offset 5:', ctx.focus);</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/playground/?example=selection-editing">Run in Playground →</a>
+        <a href="/testers/selection-cst/">Open in Selection CST Tester →</a>
+        <a href="/testers/selection-context/">Open in Selection Context Tester →</a>
+      </div>
+    </article>
+
+    <article class="example-card">
+      <div class="example-head">
+        <h2>4. Synchronous ABC Compilation (Zero Network)</h2>
+        <span class="badge">@integrated-psalter/data/tune-compiler</span>
+      </div>
+      <p>
+        Compile raw ABC tune notation directly into <code>TuneData</code>, <code>TuneIndexEntry</code>,
+        serialized <code>.tune</code> text, and psalm recommendations—100% pure and synchronous.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>live-abc-compile.js</span>
+          <div class="code-actions">
+            <a class="playground-link" href="/playground/?example=live-abc-compile">Open in Playground →</a>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+        </div>
+        <pre><code>import {
+  compileTune,
+  compileTuneInfo,
+  compileTuneRaw,
+  compileTuneRecommendations,
+} from '@integrated-psalter/data/tune-compiler';
+
+const info = compileTuneInfo(rawAbc);            // TuneIndexEntry
+const recs = compileTuneRecommendations(rawAbc); // string[]
+const tune = compileTune(rawAbc);                // TuneData
+const raw = compileTuneRaw(rawAbc);              // canonical .tune file text
+
+console.log(info.name, info.metre, recs.length, tune.abcHeader);</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/playground/?example=live-abc-compile">Run in Playground →</a>
+        <a href="/examples/files/live-abc-compile.ts">View full file (<code>live-abc-compile.ts</code>) →</a>
+      </div>
+    </article>
+
+    <article class="example-card">
+      <div class="example-head">
+        <h2>5. Offline-First Sync &amp; Catalog Queries</h2>
+        <span class="badge">@integrated-psalter/data</span>
+      </div>
+      <p>
+        Download the full psalm (~120&nbsp;KB gz) and tune (~85&nbsp;KB gz) bundles into IndexedDB
+        without a Service Worker, and check for remote catalog updates on demand.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>offline-sync.js</span>
+          <div class="code-actions">
+            <a class="playground-link" href="/playground/?example=offline-sync">Open in Playground →</a>
+            <button type="button" class="copy-btn">Copy</button>
+          </div>
+        </div>
+        <pre><code>import {
+  checkForUpdates,
+  getOfflineStatus,
+  offlineAll,
+  prefetch,
+} from '@integrated-psalter/data';
+import { getPsalmInfo, loadPsalm } from '@integrated-psalter/data/psalm';
+import { getTuneInfo, loadTune, resolveTuneSlug } from '@integrated-psalter/data/tune';
+
+// Synchronous catalog lookups (TLA-loaded)
+const ps23Info = getPsalmInfo('23');
+const slug = resolveTuneSlug('Abbey &lt;FCC&gt;');
+const abbeyInfo = slug ? getTuneInfo(slug) : undefined;
+
+// Prefetch a subset (uncomment offlineAll() to cache the full corpus)
+await prefetch({ psalms: ['23', '100a'], tunes: ['belmontirish', 'old100thirish'] });
+// await offlineAll();
+
+// Check cache status &amp; updates
+const status = await getOfflineStatus();
+const updates = await checkForUpdates();
+console.log({ ps23Info, abbeyInfo, status, updates });
+
+// Cache-first parsed loads
+const ps23 = await loadPsalm('23');
+const abbey = await loadTune('abbeyfcc');
+console.log('Loaded:', ps23.stanzas.length, 'stanzas;', abbey.title);</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/playground/?example=offline-sync">Run in Playground →</a>
+        <a href="/examples/files/offline-sync.ts">View <code>offline-sync.ts</code> →</a>
+        <a href="/examples/files/with-psalter-library.ts">View <code>with-psalter-library.ts</code> →</a>
+      </div>
+    </article>
+
+    <article class="example-card">
+      <div class="example-head">
+        <h2>6. Browser Offline Demo (Raw Repository File)</h2>
+        <span class="badge">HTML + IndexedDB</span>
+      </div>
+      <p>
+        Inspect the standalone example HTML shipped in <code>packages/data/examples/</code> demonstrating
+        real IndexedDB persistence, Top-Level <code>await</code> catalog loading, and live <code>TuneCompiler</code>.
+      </p>
+      <div class="code-block">
+        <div class="code-header">
+          <span>Run examples from the repo root</span>
+          <button type="button" class="copy-btn">Copy</button>
+        </div>
+        <pre><code>npm run build
+node --experimental-strip-types packages/data/examples/live-abc-compile.ts
+node --experimental-strip-types packages/data/examples/offline-sync.ts
+node --experimental-strip-types packages/data/examples/with-psalter-library.ts</code></pre>
+      </div>
+      <div style="display: flex; flex-wrap: wrap; gap: 1.25rem;">
+        <a href="/examples/files/browser-offline-demo.html">Open Live Offline Demo →</a>
+        <a href="/examples/files/README.md">View <code>packages/data/examples/README.md</code> →</a>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div>Integrated Psalter Library · <code>library.psalterapp.com</code></div>
+      <div class="footer-links">
+        <a href="/">Overview</a>
+        <a href="/docs/">Documentation</a>
+        <a href="/playground/">Playground</a>
+        <a href="/testers/">Testers</a>
+        <a href="/license/">License</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/site.js"></script>
+</body>
+</html>

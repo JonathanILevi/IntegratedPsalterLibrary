@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selection CST Tester</title>
+  <link rel="stylesheet" href="/shared.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@integrated-psalter/data": "/packages/data/dist/index.js",
+        "@integrated-psalter/data/metre": "/packages/data/dist/metre/index.js",
+        "@integrated-psalter/data/psalm": "/packages/data/dist/psalm/index.js",
+        "@integrated-psalter/data/tune": "/packages/data/dist/tune/index.js",
+        "@integrated-psalter/data/portion": "/packages/data/dist/portion/index.js",
+        "@integrated-psalter/data/markup": "/packages/data/dist/markup/index.js",
+        "@integrated-psalter/data/recommendations": "/packages/data/dist/recommendations/index.js",
+        "@integrated-psalter/selection": "/packages/selection/dist/index.js",
+        "@integrated-psalter/selection/cst": "/packages/selection/dist/cst/index.js",
+        "@integrated-psalter/selection/context": "/packages/selection/dist/context/index.js",
+        "@integrated-psalter/selection/normalize": "/packages/selection/dist/normalize/index.js",
+        "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
+        "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
+        "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+        "@integrated-psalter/render-text/dom": "/packages/render-text/dist/dom/index.js",
+        "@integrated-psalter/render-text/styles": "/packages/render-text/dist/styles/index.js",
+        "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js",
+        "@integrated-psalter/render-staff/abc": "/packages/render-staff/dist/abc/index.js",
+        "@integrated-psalter/render-staff/abcjs": "/packages/render-staff/dist/abcjs/index.js",
+        "@integrated-psalter/render-staff/synth": "/packages/render-staff/dist/synth/index.js",
+        "@integrated-psalter/render-staff/styles": "/packages/render-staff/dist/styles/index.js"
+      }
+    }
+  </script>
+  <style>
+    body {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      padding: 0.75rem 1.5rem;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      grid-template-rows: auto 1fr auto;
+      gap: 1px;
+      background: var(--border-color);
+      overflow: hidden;
+    }
+
+    .editor-panel {
+      grid-column: 1 / span 2;
+      background: var(--bg-color);
+      padding: 1.1rem 1.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .btn-preset {
+      background: var(--panel-bg);
+      color: var(--text-muted);
+      border: 1px solid var(--border-color);
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-preset:hover {
+      color: var(--text-strong);
+      border-color: var(--accent-color);
+    }
+
+    .btn-apply {
+      background: #238636;
+      color: #ffffff;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-color: rgba(240, 246, 252, 0.15);
+    }
+
+    .btn-apply:hover {
+      background: #2ea043;
+      border-color: rgba(240, 246, 252, 0.3);
+    }
+
+    #liveTitle {
+      width: 100%;
+      background: #040d16;
+      color: var(--text-strong);
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1.25rem;
+      font-size: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 3.3rem;
+      line-height: 1.4;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    #liveTitle:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    #liveTitle:empty::before {
+      content: "Type selection here (e.g. Psalm 23:1-4; Belmont Irish)...";
+      color: #484f58;
+      font-style: italic;
+      font-size: 1.05rem;
+    }
+
+    .tree-panel {
+      background: var(--bg-color);
+      padding: 1.2rem;
+      overflow-y: auto;
+    }
+
+    .details-panel {
+      background: var(--bg-color);
+      padding: 1.2rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.2rem;
+      overflow-y: auto;
+    }
+
+    .panel-title {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-bottom: 0.65rem;
+    }
+
+    .tree-root {
+      list-style: none;
+      padding-left: 0;
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.86rem;
+    }
+
+    .tree-children {
+      list-style: none;
+      padding-left: 1.2rem;
+      border-left: 1px solid var(--border-color);
+      margin: 4px 0;
+    }
+
+    .tree-item {
+      margin: 3px 0;
+    }
+
+    .tree-node-badge {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+
+    .tree-token-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: inherit;
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 3px;
+      text-align: left;
+    }
+
+    .tree-token-btn:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .tree-token-btn.highlight-token-node {
+      background-color: var(--highlight-color);
+      outline: 1px solid var(--accent-color);
+    }
+
+    .node-tag-selection { color: #f0883e; }
+    .node-tag-psalm { color: var(--token-psalm); }
+    .node-tag-psalm-range { color: #79c0ff; }
+    .node-tag-verse-range { color: var(--token-verse); }
+    .node-tag-part-range { color: var(--token-part); }
+    .node-tag-tune { color: var(--token-tune); }
+    .node-tag-version { color: var(--token-version); }
+
+    .token-detail-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .token-prop-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    .token-prop-table td {
+      padding: 6px 8px;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.5);
+    }
+
+    .token-prop-label {
+      color: var(--text-muted);
+      width: 35%;
+      font-weight: 500;
+    }
+
+    .token-prop-value {
+      color: var(--text-strong);
+      font-weight: 600;
+    }
+
+    .token-edit-box {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .token-edit-label {
+      font-size: 0.74rem;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+    }
+
+    .token-edit-input {
+      width: 100%;
+      background: #040d16;
+      color: var(--text-strong);
+      border: 1px solid var(--accent-color);
+      padding: 0.55rem 0.85rem;
+      font-size: 1.05rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border-radius: 4px;
+      outline: none;
+    }
+
+    .token-edit-input:focus {
+      border-color: var(--accent-hover);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.3);
+    }
+
+    .info-card {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 1rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.84rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+    }
+
+    .footer-panel {
+      grid-column: 1 / span 2;
+      background: var(--panel-bg);
+      border-top: 1px solid var(--border-color);
+      padding: 0.75rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+      font-size: 0.85rem;
+    }
+
+    .footer-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .footer-row + .footer-row {
+      border-top: 1px solid var(--border-color);
+      padding-top: 0.55rem;
+    }
+
+    .restringified-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      color: var(--accent-color);
+      font-size: 0.96rem;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="nav-back" href="/">← All Testers</a>
+      <h1>Selection CST Tester</h1>
+      <span class="badge-pill badge-verified">TypeScript ESM</span>
+    </div>
+    <span style="color: var(--text-muted); font-size: 0.8rem;">Lossless Concrete Syntax Tree (CST)</span>
+  </header>
+
+  <main>
+    <div class="editor-panel">
+      <div class="editor-toolbar">
+        <span class="panel-title" style="margin-bottom: 0;">Selection String Editor</span>
+        <div class="preset-buttons" id="preset-buttons">
+          <span style="color: var(--text-muted); font-size: 0.8rem; margin-right: 4px;">Presets:</span>
+        </div>
+      </div>
+
+      <div id="liveTitle" contenteditable="true" spellcheck="false" aria-label="Selection string editor"></div>
+      <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: -4px;">
+        Type directly into the editor above. Click any syntax-highlighted token to inspect and edit it.
+      </div>
+    </div>
+
+    <div class="tree-panel">
+      <div class="panel-title">CST Hierarchy Tree</div>
+      <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 8px;">
+        Lossless syntax tree retaining all tokens and trivia
+      </div>
+      <ul class="tree-root" id="cst-tree"></ul>
+    </div>
+
+    <div class="details-panel">
+      <div>
+        <div class="panel-title">Token</div>
+        <div id="token-detail-container"></div>
+      </div>
+
+      <div class="info-card">
+        <div style="color: var(--text-strong); font-weight: 600; margin-bottom: 6px;">CST Summary</div>
+        <div id="cst-summary"></div>
+      </div>
+    </div>
+
+    <div class="footer-panel">
+      <div class="footer-row">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <span style="color: var(--text-muted);">Re-stringified CST (<code>cstToString(cst)</code>):</span>
+          <span class="restringified-text" id="restringified-output"></span>
+        </div>
+        <span id="roundtrip-badge"></span>
+      </div>
+
+      <div class="footer-row">
+        <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+          <span style="color: var(--text-muted);">Normalized Selection:</span>
+          <span class="restringified-text" id="normalized-output"></span>
+        </div>
+        <button type="button" class="btn-preset btn-apply" id="apply-normalize-btn">Apply</button>
+      </div>
+    </div>
+  </main>
+
+  <script type="module" src="/dist/selection-cst.js"></script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+import { describe, expect, it } from 'vitest';
+import {
+  clearFocus,
+  ClearTarget,
+  clearTarget,
+  FocusType,
+  getContextFromStr,
+  modifyFocus,
+  modifyOrAddFocus,
+  RemoveTarget,
+  removeTarget,
+} from '../src/context/index.js';
+import { parseCst } from '../src/cst/index.js';
+
+describe('selection context baseline', () => {
+  it('exposes enum-style const objects at runtime', () => {
+    expect(FocusType.Psalm).toBe('Psalm');
+    expect(FocusType.FromVerse).toBe('FromVerse');
+    expect(FocusType.ToVerse).toBe('ToVerse');
+    expect(FocusType.Part).toBe('Part');
+    expect(FocusType.Version).toBe('Version');
+    expect(FocusType.Tune).toBe('Tune');
+    expect(ClearTarget.Psalm).toBe('Psalm');
+    expect(ClearTarget.Verses).toBe('Verses');
+    expect(ClearTarget.Tune).toBe('Tune');
+    expect(RemoveTarget.Psalm).toBe('Psalm');
+    expect(RemoveTarget.Verses).toBe('Verses');
+    expect(RemoveTarget.Verse).toBe('Verse');
+    expect(RemoveTarget.Tune).toBe('Tune');
+  });
+
+  it('handles start from scratch, modifications, ranges, parts, and versions', () => {
+    // Case A: Start from scratch
+    let res = modifyOrAddFocus(parseCst(''), FocusType.Psalm, '23', 0);
+    expect(res.text).toBe('23');
+    expect(getContextFromStr(res.text, res.cursor).psalm).toBe('23');
+
+    // Case B: Basic sequence
+    const s = 'Psalm 23:1; Belmont';
+    const ctx = getContextFromStr(s, 9); // on '1'
+    expect(ctx.psalm).toBe('23');
+    expect(ctx.tune).toBe('Belmont');
+    expect(ctx.focus).toBe(FocusType.FromVerse);
+    expect(ctx.portion).toEqual({ kind: 'verses', from: '1', to: null });
+
+    res = modifyOrAddFocus(parseCst(s), FocusType.FromVerse, '2', 9);
+    expect(res.text).toBe('Psalm 23:2; Belmont');
+
+    res = modifyOrAddFocus(parseCst(res.text), FocusType.Tune, 'Crimond', res.text.length);
+    expect(res.text).toBe('Psalm 23:2; Crimond');
+
+    // Case C: Psalm range escalation
+    res = modifyOrAddFocus(parseCst('Psalm 23:2-24:7; Belmont'), FocusType.Psalm, '25', 12);
+    expect(res.text).toBe('Psalm 23:2-25:7; Belmont');
+
+    // Case D: Multi-portion selection
+    res = modifyOrAddFocus(parseCst('Psalms 5, 7, 8; Belmont'), FocusType.Psalm, '9', 10);
+    expect(res.text).toBe('Psalms 5, 9, 8; Belmont');
+
+    // Case E: Parts and ranges
+    const pCtx = getContextFromStr('Psalm 119 p1; Isaac', 11);
+    expect(pCtx.focus).toBe(FocusType.Part);
+    expect(pCtx.portion).toEqual({ kind: 'part', part: '1' });
+    res = modifyOrAddFocus(parseCst('Psalm 119 p1; Isaac'), FocusType.Part, '2', 11);
+    expect(res.text).toBe('Psalm 119 p2; Isaac');
+
+    // ToVerse addition
+    res = modifyOrAddFocus(parseCst('Psalm 23:1; Belmont'), FocusType.ToVerse, '4', 9);
+    expect(res.text).toBe('Psalm 23:1-4; Belmont');
+
+    // Case F: Version suffixing
+    res = modifyOrAddFocus(parseCst('Psalm 100:1; Belmont'), FocusType.Version, 'b', 8);
+    expect(res.text).toBe('Psalm 100b:1; Belmont');
+    res = modifyOrAddFocus(parseCst(res.text), FocusType.Version, 'a', 8);
+    expect(res.text).toBe('Psalm 100a:1; Belmont');
+
+    // Case G: Multi-portion verse updates
+    res = modifyOrAddFocus(parseCst('Psalm 1:1, 2:1; Belmont'), FocusType.FromVerse, '5', 12);
+    expect(res.text).toBe('Psalm 1:1, 2:5; Belmont');
+  });
+
+  it('clears tune, active psalm verses, and all psalms cleanly without dangling separators', () => {
+    const s = 'Psalm 23:1-4; Belmont';
+    expect(clearFocus(parseCst(s), ClearTarget.Tune, 0).text).toBe('Psalm 23:1-4');
+    expect(clearFocus(parseCst(s), ClearTarget.Verses, 0).text).toBe('Psalm 23; Belmont');
+    expect(clearFocus(parseCst(s), ClearTarget.Psalm, 0).text).toBe('Belmont');
+
+    // Clear Psalm -> add Psalm does NOT double the semicolon
+    const cleared = clearTarget(parseCst(s), ClearTarget.Psalm, 0);
+    expect(cleared.text).toBe('Belmont');
+    expect(modifyFocus(parseCst(cleared.text), FocusType.Psalm, '3', cleared.cursor).text).toBe(
+      'Psalm 3; Belmont',
+    );
+
+    // Adding Psalm to "; Belmont" reuses the existing leading semicolon
+    expect(modifyFocus(parseCst('; Belmont'), FocusType.Psalm, '3', 0).text).toBe(
+      'Psalm 3; Belmont',
+    );
+
+    // Clear Tune preserves inter-psalm semicolons
+    expect(clearTarget(parseCst('Psalm 1; Psalm 2; Belmont'), ClearTarget.Tune, 0).text).toBe(
+      'Psalm 1; Psalm 2',
+    );
+
+    // Clear Psalms removes all psalm portions and leaves tune
+    expect(clearTarget(parseCst('Psalm 1; Psalm 2; Belmont'), ClearTarget.Psalm, 0).text).toBe(
+      'Belmont',
+    );
+
+    // Clear Verses only affects the active psalm
+    expect(
+      clearTarget(parseCst('Psalm 1:1-3; Psalm 2:4-6; Belmont'), ClearTarget.Verses, 7).text,
+    ).toBe('Psalm 1; Psalm 2:4-6; Belmont');
+    expect(
+      clearTarget(parseCst('Psalm 1:1-3; Psalm 2:4-6; Belmont'), ClearTarget.Verses, 20).text,
+    ).toBe('Psalm 1:1-3; Psalm 2; Belmont');
+    expect(clearTarget(parseCst('Psalm 7:1-9:5; Belmont'), ClearTarget.Verses, 8).text).toBe(
+      'Psalm 7-9; Belmont',
+    );
+  });
+
+  it('removes active psalm with keyword transfer and plurality singularization', () => {
+    expect(removeTarget(parseCst('Psalm 1; Psalm 2; Belmont'), RemoveTarget.Psalm, 6).text).toBe(
+      'Psalm 2; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalm 1; Psalm 2; Belmont'), RemoveTarget.Psalm, 15).text).toBe(
+      'Psalm 1; Belmont',
+    );
+
+    // Comma list of 3 psalms
+    expect(removeTarget(parseCst('Psalms 1, 2, 3; Belmont'), RemoveTarget.Psalm, 10).text).toBe(
+      'Psalms 1, 3; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalms 1, 2, 3; Belmont'), RemoveTarget.Psalm, 7).text).toBe(
+      'Psalms 2, 3; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalms 1, 2, 3; Belmont'), RemoveTarget.Psalm, 13).text).toBe(
+      'Psalms 1, 2; Belmont',
+    );
+
+    // Comma list of 2 psalms singularizes "Psalms" -> "Psalm"
+    expect(removeTarget(parseCst('Psalms 1, 2; Belmont'), RemoveTarget.Psalm, 7).text).toBe(
+      'Psalm 2; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalms 1, 2; Belmont'), RemoveTarget.Psalm, 10).text).toBe(
+      'Psalm 1; Belmont',
+    );
+
+    // PsalmRange removes the whole portion
+    expect(removeTarget(parseCst('Psalm 7:1-9:5; Belmont'), RemoveTarget.Psalm, 8).text).toBe(
+      'Belmont',
+    );
+  });
+
+  it('removes active verse range and individual verses with empty-container cascade', () => {
+    // RemoveTarget.Verses (active range only)
+    expect(
+      removeTarget(parseCst('Psalm 5: 1-3, 7, 12; Belmont'), RemoveTarget.Verses, 14).text,
+    ).toBe('Psalm 5: 1-3, 12; Belmont');
+    expect(
+      removeTarget(parseCst('Psalm 5: 1-3, 7, 12; Belmont'), RemoveTarget.Verses, 9).text,
+    ).toBe('Psalm 5: 7, 12; Belmont');
+    expect(
+      removeTarget(parseCst('Psalm 5: 1-3, 7, 12; Belmont'), RemoveTarget.Verses, 18).text,
+    ).toBe('Psalm 5: 1-3, 7; Belmont');
+    expect(removeTarget(parseCst('Psalm 23:1-4; Belmont'), RemoveTarget.Verses, 9).text).toBe(
+      'Psalm 23; Belmont',
+    );
+
+    // RemoveTarget.Verse (active endpoint + dash, cascading when empty)
+    expect(removeTarget(parseCst('Psalm 23:1-4; Belmont'), RemoveTarget.Verse, 11).text).toBe(
+      'Psalm 23:1; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalm 23:1-4; Belmont'), RemoveTarget.Verse, 9).text).toBe(
+      'Psalm 23:4; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalm 23:1; Belmont'), RemoveTarget.Verse, 9).text).toBe(
+      'Psalm 23; Belmont',
+    );
+    expect(
+      removeTarget(parseCst('Psalm 5: 1-3, 7, 12; Belmont'), RemoveTarget.Verse, 14).text,
+    ).toBe('Psalm 5: 1-3, 12; Belmont');
+
+    // RemoveTarget.Verse on PsalmRange
+    expect(removeTarget(parseCst('Psalm 7:1-9:5; Belmont'), RemoveTarget.Verse, 8).text).toBe(
+      'Psalm 7-9:5; Belmont',
+    );
+    expect(removeTarget(parseCst('Psalm 7:1-9:5; Belmont'), RemoveTarget.Verse, 12).text).toBe(
+      'Psalm 7:1-9; Belmont',
+    );
+  });
+
+  it('supports { replace: true } on modifyFocus to clear verses/sub-items without removing the psalm', () => {
+    expect(
+      modifyFocus(parseCst('Psalm 23:1-4; Belmont'), FocusType.Psalm, '5', 7, { replace: true })
+        .text,
+    ).toBe('Psalm 5; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 119 p1-3; Belmont'), FocusType.Psalm, '23', 7, { replace: true })
+        .text,
+    ).toBe('Psalm 23; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 100 (LM):1-4; Belmont'), FocusType.Psalm, '23', 7, {
+        replace: true,
+      }).text,
+    ).toBe('Psalm 23; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 7:1-9:5; Belmont'), FocusType.Psalm, '5', 7, { replace: true })
+        .text,
+    ).toBe('Psalm 5-9; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 7:1-9:5; Belmont'), FocusType.Psalm, '5', 10, { replace: true })
+        .text,
+    ).toBe('Psalm 7-5; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 1:1-3; Psalm 2:4-6; Belmont'), FocusType.Psalm, '5', 7, {
+        replace: true,
+      }).text,
+    ).toBe('Psalm 5; Psalm 2:4-6; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 23:1-4; Belmont'), FocusType.FromVerse, '2', 9, {
+        replace: true,
+      }).text,
+    ).toBe('Psalm 23:2; Belmont');
+    expect(
+      modifyFocus(parseCst('Psalm 23:1-4; Belmont'), FocusType.Psalm, '', 7, { replace: true })
+        .text,
+    ).toBe('Psalm ; Belmont');
+  });
+});

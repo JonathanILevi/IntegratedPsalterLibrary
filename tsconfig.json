@@ -1,0 +1,10 @@
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/data" },
+    { "path": "./packages/selection" },
+    { "path": "./packages/render-text" },
+    { "path": "./packages/render-staff" },
+    { "path": "./testers" }
+  ]
+}

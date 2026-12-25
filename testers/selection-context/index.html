@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Selection Context &amp; Live Title Tester</title>
+  <link rel="stylesheet" href="/shared.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "@integrated-psalter/data": "/packages/data/dist/index.js",
+        "@integrated-psalter/data/metre": "/packages/data/dist/metre/index.js",
+        "@integrated-psalter/data/psalm": "/packages/data/dist/psalm/index.js",
+        "@integrated-psalter/data/tune": "/packages/data/dist/tune/index.js",
+        "@integrated-psalter/data/portion": "/packages/data/dist/portion/index.js",
+        "@integrated-psalter/data/markup": "/packages/data/dist/markup/index.js",
+        "@integrated-psalter/data/recommendations": "/packages/data/dist/recommendations/index.js",
+        "@integrated-psalter/selection": "/packages/selection/dist/index.js",
+        "@integrated-psalter/selection/cst": "/packages/selection/dist/cst/index.js",
+        "@integrated-psalter/selection/context": "/packages/selection/dist/context/index.js",
+        "@integrated-psalter/selection/normalize": "/packages/selection/dist/normalize/index.js",
+        "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
+        "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
+        "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+        "@integrated-psalter/render-text/dom": "/packages/render-text/dist/dom/index.js",
+        "@integrated-psalter/render-text/styles": "/packages/render-text/dist/styles/index.js",
+        "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js",
+        "@integrated-psalter/render-staff/abc": "/packages/render-staff/dist/abc/index.js",
+        "@integrated-psalter/render-staff/abcjs": "/packages/render-staff/dist/abcjs/index.js",
+        "@integrated-psalter/render-staff/synth": "/packages/render-staff/dist/synth/index.js",
+        "@integrated-psalter/render-staff/styles": "/packages/render-staff/dist/styles/index.js"
+      }
+    }
+  </script>
+  <style>
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 0.75rem 1.5rem;
+      background: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    header h1 {
+      font-size: 1.15rem;
+      margin: 0;
+      font-weight: 600;
+      color: var(--text-strong);
+    }
+
+    .cursor-badges {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    main {
+      flex: 1;
+      max-width: 1200px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1.5rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 1.15rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .panel-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin: 0;
+    }
+
+    .editor-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+    }
+
+    .preset-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .btn {
+      background: var(--panel-elevated);
+      color: var(--text-color);
+      border: 1px solid var(--border-color);
+      padding: 0.35rem 0.75rem;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .btn:hover {
+      color: var(--text-strong);
+      border-color: var(--accent-color);
+    }
+
+    .btn-preset {
+      padding: 3px 9px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .btn-danger:hover {
+      border-color: var(--danger-text);
+      color: var(--danger-text);
+    }
+
+    .btn-success {
+      background: #238636;
+      border-color: rgba(240, 246, 252, 0.15);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .btn-success:hover {
+      background: #2ea043;
+      border-color: rgba(240, 246, 252, 0.3);
+      color: #ffffff;
+    }
+
+    #liveTitle {
+      width: 100%;
+      background: #040d16;
+      color: var(--text-strong);
+      border: 1px solid var(--border-color);
+      padding: 0.8rem 1.25rem;
+      font-size: 1.5rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 600;
+      border-radius: 8px;
+      outline: none;
+      white-space: pre-wrap;
+      word-break: break-word;
+      min-height: 3.3rem;
+      line-height: 1.4;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    #liveTitle:focus {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 3px rgba(88, 166, 255, 0.2), inset 0 2px 4px rgba(0, 0, 0, 0.4);
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .menus-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+    }
+
+    .menu-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding: 0.75rem;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-color);
+      transition: border-color 0.15s, background 0.15s, box-shadow 0.15s;
+    }
+
+    .menu-group.focused {
+      background: rgba(88, 166, 255, 0.08);
+      border-color: var(--accent-color);
+      box-shadow: 0 0 0 1px rgba(88, 166, 255, 0.35);
+    }
+
+    .menu-group label {
+      font-size: 0.76rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .menu-group.focused label {
+      color: var(--accent-hover);
+    }
+
+    .menu-group select,
+    .menu-group input {
+      width: 100%;
+      background: var(--panel-bg);
+      color: var(--text-strong);
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      padding: 0.45rem 0.6rem;
+      font-size: 0.85rem;
+    }
+
+    .inspector-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 820px) {
+      .inspector-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .code-box {
+      background: #040d16;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.85rem;
+      margin: 0;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.8rem;
+      line-height: 1.5;
+      color: var(--text-color);
+      white-space: pre-wrap;
+      overflow: auto;
+      max-height: 300px;
+    }
+
+    .logger {
+      background: #040d16;
+      border: 1px solid var(--border-color);
+      border-radius: 6px;
+      padding: 0.75rem;
+      height: 300px;
+      overflow-y: auto;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .log-entry {
+      border-bottom: 1px solid rgba(48, 54, 61, 0.35);
+      padding-bottom: 0.2rem;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-left">
+      <a class="nav-back" href="/">← All Testers</a>
+      <h1>Selection Context &amp; Live Title Tester</h1>
+      <span class="badge-pill badge-verified">@integrated-psalter/selection/context</span>
+    </div>
+    <div class="cursor-badges">
+      <span class="badge-pill badge-info" id="cursor-badge">Cursor: 0</span>
+      <span class="badge-pill badge-warning" id="focus-badge">Focus: —</span>
+    </div>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="editor-toolbar">
+        <h2 class="panel-title">Live Selection Title Editor</h2>
+        <div class="preset-buttons" id="preset-buttons">
+          <span style="color: var(--text-muted); font-size: 0.78rem;">Presets:</span>
+        </div>
+      </div>
+
+      <div id="liveTitle" contenteditable="true" spellcheck="false" aria-label="Live selection title editor"></div>
+
+      <div class="action-row">
+        <button type="button" class="btn btn-danger" id="remove-psalm-btn">Remove Psalm</button>
+        <button type="button" class="btn btn-danger" id="remove-verses-btn">Remove Verses</button>
+        <button type="button" class="btn btn-danger" id="remove-verse-btn">Remove Verse</button>
+        <button type="button" class="btn btn-danger" id="remove-tune-btn">Remove Tune</button>
+        <span style="border-left: 1px solid var(--border-color); height: 1.2rem; margin: 0 0.15rem;"></span>
+        <button type="button" class="btn btn-danger" id="clear-psalm-btn">Clear Psalms</button>
+        <button type="button" class="btn btn-danger" id="clear-verses-btn">Clear Verses</button>
+        <button type="button" class="btn btn-danger" id="clear-tune-btn">Clear Tune</button>
+        <button type="button" class="btn btn-success" id="normalize-btn">Normalize</button>
+        <label style="display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.78rem; color: var(--text-muted); margin-left: auto; cursor: pointer;">
+          <input type="checkbox" id="replace-toggle">
+          Replace sub-items on change
+        </label>
+      </div>
+    </section>
+
+    <section class="panel">
+      <h2 class="panel-title">Bidirectional Selection Menus</h2>
+      <div class="menus-grid">
+        <div class="menu-group" id="psalmMenuGroup">
+          <label for="psalmMenu">Psalm</label>
+          <select id="psalmMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+
+        <div class="menu-group" id="partMenuGroup" hidden>
+          <label for="partMenu">Part (Psalm 119)</label>
+          <select id="partMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+
+        <div class="menu-group" id="versionMenuGroup" hidden>
+          <label for="versionMenu">Version</label>
+          <select id="versionMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+
+        <div class="menu-group" id="verseFromMenuGroup">
+          <label for="verseFromMenu">Verse From</label>
+          <select id="verseFromMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+
+        <div class="menu-group" id="verseToMenuGroup">
+          <label for="verseToMenu">Verse To</label>
+          <select id="verseToMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+
+        <div class="menu-group" id="tuneMenuGroup">
+          <label for="tuneMenu">Tune</label>
+          <input type="text" id="tuneMenu" list="tune-options" placeholder="Tune name...">
+          <datalist id="tune-options"></datalist>
+        </div>
+
+        <div class="menu-group" id="tuneVariationMenuGroup" hidden>
+          <label for="tuneVariationMenu">Tune Variation</label>
+          <select id="tuneVariationMenu">
+            <option value="">--</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <div class="inspector-grid">
+      <section class="panel">
+        <h2 class="panel-title">Live Context Inspector</h2>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">SelectionContext</div>
+        <pre class="code-box" id="context-json"></pre>
+        <div style="font-size: 0.75rem; color: var(--text-muted);">RawSelectionContext</div>
+        <pre class="code-box" id="raw-context-json"></pre>
+      </section>
+
+      <section class="panel">
+        <div class="editor-toolbar">
+          <h2 class="panel-title">Event Logger</h2>
+          <button type="button" class="btn btn-preset" id="clear-log-btn">Clear Log</button>
+        </div>
+        <div class="logger" id="logger"></div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="/dist/selection-context.js"></script>
+</body>
+</html>

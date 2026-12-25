@@ -1,0 +1,40 @@
+{
+  "name": "@integrated-psalter/selection",
+  "version": "0.1.0",
+  "type": "module",
+  "sideEffects": false,
+  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "dependencies": {
+    "@integrated-psalter/data": "0.1.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./cst": {
+      "types": "./dist/cst/index.d.ts",
+      "import": "./dist/cst/index.js"
+    },
+    "./context": {
+      "types": "./dist/context/index.d.ts",
+      "import": "./dist/context/index.js"
+    },
+    "./normalize": {
+      "types": "./dist/normalize/index.d.ts",
+      "import": "./dist/normalize/index.js"
+    },
+    "./concrete": {
+      "types": "./dist/concrete/index.d.ts",
+      "import": "./dist/concrete/index.js"
+    },
+    "./data": {
+      "types": "./dist/data/index.d.ts",
+      "import": "./dist/data/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ]
+}

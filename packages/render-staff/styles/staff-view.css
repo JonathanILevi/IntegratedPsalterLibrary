@@ -1,0 +1,27 @@
+svg.abcjsStaffView,
+.abcjsStaffView > svg {
+  display: block;
+  margin-inline: auto;
+  fill: inherit;
+}
+
+.abcjsStaffView path,
+.abcjsStaffView text {
+  fill: inherit;
+}
+
+.abcjs-rhythm {
+  font-style: normal;
+}
+
+.abcjsStaffView .abcjs-lyric-prefix-1 {
+  font-size: 15px;
+  transform: translateY(-0.2em);
+  fill: #666;
+}
+
+@media not print {
+  .abcjsStaffView .-highlight > :not(text) {
+    fill: #00b;
+  }
+}

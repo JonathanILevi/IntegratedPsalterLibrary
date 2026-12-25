@@ -1,0 +1,14 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": "src",
+    "outDir": "dist"
+  },
+  "include": ["src"],
+  "references": [
+    { "path": "../packages/data" },
+    { "path": "../packages/selection" },
+    { "path": "../packages/render-text" },
+    { "path": "../packages/render-staff" }
+  ]
+}

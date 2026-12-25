@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Playground — Integrated Psalter Library</title>
+  <meta name="description" content="Interactive JavaScript playground for @integrated-psalter/data, selection parsing, text rendering, and SATB staff notation.">
+  <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg">
+  <link rel="stylesheet" href="/site.css">
+  <style>
+    .playground-shell {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-height: calc(100vh - var(--header-height));
+    }
+
+    .pg-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 1.25rem;
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pg-toolbar-left,
+    .pg-toolbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .pg-select {
+      background: var(--surface);
+      color: var(--text-strong);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.42rem 0.65rem;
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      min-width: 240px;
+    }
+
+    .pg-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      padding: 0.42rem 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-strong);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .pg-btn:hover {
+      background: var(--surface-elevated);
+      border-color: var(--accent-border);
+    }
+
+    .pg-btn-run {
+      background: var(--accent);
+      color: #0d1117;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    [data-theme="light"] .pg-btn-run {
+      color: #ffffff;
+    }
+
+    .pg-btn-run:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .pg-hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pg-workspace {
+      display: grid;
+      grid-template-columns: minmax(340px, 1fr) minmax(360px, 1fr);
+      flex: 1;
+      min-height: 580px;
+    }
+
+    .pg-pane {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .pg-pane-editor {
+      border-right: 1px solid var(--border);
+    }
+
+    .pg-pane-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pg-editor {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      resize: none;
+      padding: 1rem;
+      background: var(--surface-code);
+      color: #e6edf3;
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      tab-size: 2;
+      outline: none;
+    }
+
+    .pg-output-split {
+      display: grid;
+      grid-template-rows: minmax(280px, 1.35fr) minmax(150px, 0.65fr);
+      flex: 1;
+      min-height: 0;
+    }
+
+    .pg-preview-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .pg-iframe {
+      flex: 1;
+      width: 100%;
+      border: 0;
+      background: #fbf9f4;
+    }
+
+    .pg-console-wrap {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--surface-code);
+    }
+
+    .pg-console {
+      flex: 1;
+      margin: 0;
+      padding: 0.75rem 0.9rem;
+      overflow: auto;
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #c9d1d9;
+    }
+
+    .pg-log {
+      white-space: pre-wrap;
+      word-break: break-word;
+      padding: 0.15rem 0;
+      border-bottom: 1px solid rgba(48, 54, 61, 0.35);
+    }
+
+    .pg-log-warn {
+      color: #e3b341;
+    }
+
+    .pg-log-error {
+      color: #ff7b72;
+    }
+
+    .pg-log-empty {
+      color: #6e7681;
+      font-style: italic;
+    }
+
+    .pg-status {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    @media (max-width: 900px) {
+      .pg-workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: minmax(320px, 45vh) minmax(420px, 1fr);
+      }
+
+      .pg-pane-editor {
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="/">
+        <img class="brand-logo" src="/assets/brand-icon.svg" alt="" width="22" height="28">
+        <span>Integrated Psalter Library</span>
+      </a>
+
+      <nav class="site-nav" id="site-nav" aria-label="Primary">
+        <a class="nav-link" href="/">Overview</a>
+        <a class="nav-link" href="/docs/">Docs</a>
+        <a class="nav-link" href="/examples/">Examples</a>
+        <a class="nav-link" href="/playground/" aria-current="page">Playground</a>
+        <a class="nav-link" href="/testers/">Interactive Testers</a>
+        <a class="nav-link" href="/license/">License</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to light theme">☀️ Light</button>
+        <button type="button" class="icon-btn menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="site-nav" aria-label="Toggle navigation">Menu</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="playground-shell">
+    <div class="pg-toolbar">
+      <div class="pg-toolbar-left">
+        <label for="preset-select" class="pg-hint" style="font-weight: 600;">Example</label>
+        <select id="preset-select" class="pg-select" aria-label="Select playground example"></select>
+        <button type="button" id="run-btn" class="pg-btn pg-btn-run">▶ Run</button>
+        <button type="button" id="reset-btn" class="pg-btn">Reset</button>
+        <button type="button" id="share-btn" class="pg-btn">Copy Share Link</button>
+      </div>
+      <div class="pg-toolbar-right">
+        <span class="pg-hint">Ctrl/⌘ + Enter to run · Native ES modules · <code>v1.data.psalterapp.com</code></span>
+      </div>
+    </div>
+
+    <div class="pg-workspace">
+      <section class="pg-pane pg-pane-editor" aria-label="JavaScript editor">
+        <div class="pg-pane-header">
+          <span>playground.js</span>
+          <span class="pg-status" id="editor-status">Ready</span>
+        </div>
+        <textarea id="code-editor" class="pg-editor" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="JavaScript code editor"></textarea>
+      </section>
+
+      <section class="pg-pane" aria-label="Preview and console">
+        <div class="pg-output-split">
+          <div class="pg-preview-wrap">
+            <div class="pg-pane-header">
+              <span>Rendered Output (<code>#output</code>)</span>
+              <span class="pg-status" id="run-status">Idle</span>
+            </div>
+            <iframe id="preview-frame" class="pg-iframe" title="Playground output" sandbox="allow-scripts allow-same-origin"></iframe>
+          </div>
+
+          <div class="pg-console-wrap">
+            <div class="pg-pane-header">
+              <span>Console</span>
+              <button type="button" id="clear-console-btn" class="pg-btn" style="padding: 0.15rem 0.5rem; font-size: 0.72rem;">Clear</button>
+            </div>
+            <div id="console-output" class="pg-console" aria-live="polite">
+              <div class="pg-log-empty">Console output will appear here.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/site.js"></script>
+  <script type="module" src="/playground/playground.js"></script>
+</body>
+</html>
