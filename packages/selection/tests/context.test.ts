@@ -32,7 +32,8 @@ describe('selection context baseline', () => {
   it('handles start from scratch, modifications, ranges, parts, and versions', () => {
     // Case A: Start from scratch
     let res = modifyOrAddFocus(parseCst(''), FocusType.Psalm, '23', 0);
-    expect(res.text).toBe('23');
+    expect(res.text).toBe('Psalm 23');
+    expect(res.cursor).toBe('Psalm 23'.length);
     expect(getContextFromStr(res.text, res.cursor).psalm).toBe('23');
 
     // Case B: Basic sequence
@@ -226,5 +227,122 @@ describe('selection context baseline', () => {
       modifyFocus(parseCst('Psalm 23:1-4; Belmont'), FocusType.Psalm, '', 7, { replace: true })
         .text,
     ).toBe('Psalm ; Belmont');
+  });
+
+  it('adds "Psalm " keyword consistently when adding a psalm to empty and tune-only selections', () => {
+    const fromEmpty = modifyFocus(parseCst(''), FocusType.Psalm, '23', 0);
+    expect(fromEmpty).toEqual({ text: 'Psalm 23', cursor: 8 });
+    expect(getContextFromStr(fromEmpty.text, fromEmpty.cursor).psalm).toBe('23');
+
+    const fromWhitespace = modifyFocus(parseCst('   '), FocusType.Psalm, '23', 1);
+    expect(fromWhitespace).toEqual({ text: 'Psalm 23', cursor: 8 });
+
+    const emptyValue = modifyFocus(parseCst(''), FocusType.Psalm, '', 0);
+    expect(emptyValue).toEqual({ text: '', cursor: 0 });
+
+    const psalmThenTune = modifyFocus(
+      parseCst(fromEmpty.text),
+      FocusType.Tune,
+      'Belmont',
+      fromEmpty.cursor,
+    );
+    const tuneFirst = modifyFocus(parseCst(''), FocusType.Tune, 'Belmont', 0);
+    const tuneThenPsalm = modifyFocus(
+      parseCst(tuneFirst.text),
+      FocusType.Psalm,
+      '23',
+      tuneFirst.cursor,
+    );
+    expect(psalmThenTune.text).toBe('Psalm 23; Belmont');
+    expect(tuneThenPsalm.text).toBe('Psalm 23; Belmont');
+  });
+
+  it('adds an empty-from verse range when setting ToVerse with no verse range', () => {
+    const res = modifyFocus(parseCst('Psalm 3'), FocusType.ToVerse, '4', 7);
+    expect(res).toEqual({ text: 'Psalm 3:-4', cursor: 10 });
+    expect(getContextFromStr('Psalm 3:-4', 10)).toEqual({
+      psalm: '3',
+      tune: null,
+      portion: { kind: 'verses', from: '', to: '4' },
+      focus: FocusType.ToVerse,
+    });
+
+    // Follow-up FromVerse fills in the empty from
+    expect(modifyFocus(parseCst('Psalm 3:-4'), FocusType.FromVerse, '1', 10)).toEqual({
+      text: 'Psalm 3:1-4',
+      cursor: 9,
+    });
+
+    // Preserves tune regardless of cursor position
+    expect(modifyFocus(parseCst('Psalm 3; Tiverton'), FocusType.ToVerse, '4', 7)).toEqual({
+      text: 'Psalm 3:-4; Tiverton',
+      cursor: 10,
+    });
+    expect(modifyFocus(parseCst('Psalm 3; Tiverton'), FocusType.ToVerse, '4', 17)).toEqual({
+      text: 'Psalm 3:-4; Tiverton',
+      cursor: 10,
+    });
+
+    // Reuses an existing colon without a verse range
+    expect(modifyFocus(parseCst('Psalm 3:'), FocusType.ToVerse, '4', 8)).toEqual({
+      text: 'Psalm 3:-4',
+      cursor: 10,
+    });
+    expect(modifyFocus(parseCst('Psalm 3:; Tiverton'), FocusType.ToVerse, '4', 8)).toEqual({
+      text: 'Psalm 3:-4; Tiverton',
+      cursor: 10,
+    });
+    expect(modifyFocus(parseCst('Psalm 3 :'), FocusType.ToVerse, '4', 9)).toEqual({
+      text: 'Psalm 3 :-4',
+      cursor: 11,
+    });
+    expect(modifyFocus(parseCst('Psalm 100 (LM):'), FocusType.ToVerse, '4', 15)).toEqual({
+      text: 'Psalm 100 (LM):-4',
+      cursor: 17,
+    });
+
+    // Versioned suffix psalm
+    expect(modifyFocus(parseCst('Psalm 100a'), FocusType.ToVerse, '4', 10)).toEqual({
+      text: 'Psalm 100a:-4',
+      cursor: 13,
+    });
+
+    // Multi-psalm list targets the active psalm
+    expect(modifyFocus(parseCst('Psalm 1, 3'), FocusType.ToVerse, '4', 7)).toEqual({
+      text: 'Psalm 1:-4, 3',
+      cursor: 10,
+    });
+    expect(modifyFocus(parseCst('Psalm 1, 3'), FocusType.ToVerse, '4', 10)).toEqual({
+      text: 'Psalm 1, 3:-4',
+      cursor: 13,
+    });
+
+    // Empty psalm with colon
+    expect(modifyFocus(parseCst('Psalm :'), FocusType.ToVerse, '4', 7)).toEqual({
+      text: 'Psalm :-4',
+      cursor: 9,
+    });
+    expect(modifyFocus(parseCst(':'), FocusType.ToVerse, '4', 1)).toEqual({
+      text: ':-4',
+      cursor: 3,
+    });
+
+    // Empty input
+    expect(modifyFocus(parseCst(''), FocusType.ToVerse, '4', 0)).toEqual({
+      text: ':-4',
+      cursor: 3,
+    });
+    expect(getContextFromStr(':-4', 3)).toEqual({
+      psalm: null,
+      tune: null,
+      portion: { kind: 'verses', from: '', to: '4' },
+      focus: FocusType.ToVerse,
+    });
+
+    // PsalmRange behavior remains unchanged
+    expect(modifyFocus(parseCst('Psalm 7-8'), FocusType.ToVerse, '4', 9)).toEqual({
+      text: 'Psalm 7-8:4',
+      cursor: 11,
+    });
   });
 });

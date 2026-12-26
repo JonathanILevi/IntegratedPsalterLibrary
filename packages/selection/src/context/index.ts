@@ -1469,8 +1469,8 @@ export function modifyFocus(
 
   switch (focus) {
     case FocusType.Psalm: {
-      if (raw.trim().length === 0) {
-        return { text: value, cursor: value.length };
+      if (raw.trim().length === 0 && value.length === 0) {
+        return { text: '', cursor: 0 };
       }
 
       let psalmTargetIdx: number | null = rawCtx.portionIdx;
@@ -1611,7 +1611,7 @@ export function modifyFocus(
         }
       }
 
-      // No psalm node exists yet (e.g. "; Belmont", "Belmont", "Tune Belmont"):
+      // No psalm node exists yet (e.g. "", "; Belmont", "Belmont", "Tune Belmont"):
       // build a Psalm node and prepend via the list primitive so any existing `;` is reused.
       const pNode = createPsalmNode(value, createSpan(0, 0));
       pNode.children = [
@@ -1781,10 +1781,22 @@ export function modifyFocus(
                 }
               }
             }
+            const colonStart =
+              portion.kind.psalm.value.length === 0 ? 0 : portion.kind.psalm.childIdx + 1;
+            const colonEl = portion.children.slice(colonStart).find(isColonToken);
+            if (colonEl) {
+              const cEnd = cstElementSpan(colonEl).end;
+              return { text: insertStr(raw, cEnd, `-${value}`), cursor: cEnd + 1 + value.length };
+            }
+            const psalmEl = portion.children[portion.kind.psalm.childIdx];
+            if (psalmEl) {
+              const pEnd = cstElementSpan(psalmEl).end;
+              return { text: insertStr(raw, pEnd, `:-${value}`), cursor: pEnd + 2 + value.length };
+            }
           }
         }
       }
-      const text = `${raw}-${value}`;
+      const text = `${raw}:-${value}`;
       return { text, cursor: text.length };
     }
 

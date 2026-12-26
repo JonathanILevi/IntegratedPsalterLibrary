@@ -930,4 +930,12 @@ describe('selection context exhaustive', () => {
       .toVerse('Psalm 7:7-9:{}; Belmont')
       .run();
   });
+
+  it('test_empty_selection', () => {
+    new TestCase('')
+      .segments(ctxEmpty(), [{ text: '', focus: null }])
+      .psalm('Psalm {}')
+      .tune('{}')
+      .run();
+  });
 });
