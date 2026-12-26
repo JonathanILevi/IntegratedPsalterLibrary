@@ -1,4 +1,4 @@
-import type { AbcBuildOptions } from '../abc/index.js';
+import { ABC_ATTRIBUTION_LINE, type AbcBuildOptions } from '../abc/index.js';
 import { scaleAbcjs } from './scale.js';
 import {
   resolveAbcjs,
@@ -30,6 +30,27 @@ export interface StaffRenderResult {
   changeScale(scale: number): void;
 }
 
+function createStaffAttributionElement(doc: Document): HTMLElement {
+  const attribution = doc.createElement('div');
+  attribution.className = 'abcjsStaffView-attribution';
+  attribution.appendChild(doc.createTextNode('Rendered using the '));
+  const link = doc.createElement('a');
+  link.setAttribute('href', 'https://library.psalterapp.com');
+  link.appendChild(doc.createTextNode('Integrated Psalter Library'));
+  attribution.appendChild(link);
+  attribution.appendChild(
+    doc.createTextNode(', from psalterapp.com and using tune and text data, by permission.'),
+  );
+  return attribution;
+}
+
+function stripAbcAttributionLine(abc: string): string {
+  return abc
+    .split(/\r?\n/)
+    .filter((line) => line.trim() !== ABC_ATTRIBUTION_LINE)
+    .join('\n');
+}
+
 /**
  * Synchronously renders an ABC string using an already-resolved `abcjs` instance.
  */
@@ -58,11 +79,15 @@ export function renderAbcSync(
     ...options.abcjsOptions,
   };
 
+  // Strip the plain-text ABC attribution directive before rendering so we don't
+  // duplicate the linked HTML attribution footer appended below the SVG(s).
+  const abcForRender = stripAbcAttributionLine(abc);
+
   const dummyEl = doc.createElement('div');
   doc.body.appendChild(dummyEl);
   let visualObj: AbcjsTuneObject;
   try {
-    const rendered = abcjs.renderAbc(dummyEl, abc, renderParams);
+    const rendered = abcjs.renderAbc(dummyEl, abcForRender, renderParams);
     visualObj = rendered[0] ?? {
       noteTimings: [],
       millisecondsPerMeasure: () => 0,
@@ -72,6 +97,7 @@ export function renderAbcSync(
   }
 
   let el: HTMLElement;
+  let scaleTarget: Element;
   if (oneSvgPerLine) {
     const wrapper = doc.createElement('div');
     for (const child of Array.from(dummyEl.children)) {
@@ -80,23 +106,29 @@ export function renderAbcSync(
       }
     }
     el = wrapper;
+    scaleTarget = wrapper;
   } else {
+    const wrapper = doc.createElement('div');
     const firstSvg = dummyEl.firstElementChild as HTMLElement | null;
     if (firstSvg) {
       firstSvg.removeAttribute('style');
-      el = firstSvg;
+      wrapper.appendChild(firstSvg);
+      scaleTarget = firstSvg;
     } else {
-      el = doc.createElement('div');
+      scaleTarget = wrapper;
     }
+    el = wrapper;
   }
 
   el.classList.add('abcjsStaffView');
   el.setAttribute('data-render-mode', 'staff');
 
-  const changeScale = scaleAbcjs(el);
+  const changeScale = scaleAbcjs(scaleTarget);
   if (options.scale !== undefined) {
     changeScale(options.scale);
   }
+
+  el.appendChild(createStaffAttributionElement(doc));
 
   return { element: el, visualObj, abc, changeScale };
 }

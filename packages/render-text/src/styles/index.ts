@@ -129,6 +129,19 @@ export const TEXT_VIEW_CSS = `.textView {
 
 .textView-lordsName {
 }
+
+.textView-attribution {
+  margin-block-start: 1.5em;
+  font-size: 0.5em;
+  text-align: center;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.textView-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
 `;
 
 const STYLE_ATTR = 'data-integrated-psalter-styles';

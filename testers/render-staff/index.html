@@ -329,13 +329,16 @@
       flex-direction: column;
     }
 
-    [role="tabpanel"] {
+    [role="tabpanel"]:not([hidden]) {
       flex: 1;
       min-height: 0;
     }
 
-    [role="tabpanel"][hidden="until-found"] {
-      display: block;
+    [role="tabpanel"][hidden] {
+      flex: none;
+      height: 0;
+      overflow: hidden;
+      pointer-events: none;
     }
 
     .panel-inner {

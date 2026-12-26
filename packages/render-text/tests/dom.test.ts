@@ -387,6 +387,16 @@ describe('render-text dom & styles', () => {
     expect(html).toContain('(m)');
   });
 
+  it('renders attribution footer with link to library.psalterapp.com', () => {
+    const p1 = parsePsalmData(PSALM_1_RAW);
+    const data = buildPsalmSelectionData(parseConcreteSelection('Psalm 1'), [p1]);
+    const html = renderToHtmlString(data);
+
+    expect(html).toContain(
+      '<div class="textView-attribution">Rendered using the <a href="https://library.psalterapp.com">Integrated Psalter Library</a>, from psalterapp.com and using tune and text data, by permission.</div>',
+    );
+  });
+
   it('renders empty document without titleArea', () => {
     const html = renderToHtmlString({
       title: { psalmTitle: '', longPsalmTitle: null },
@@ -396,7 +406,7 @@ describe('render-text dom & styles', () => {
       stanzas: [],
     });
     expect(html).toBe(
-      '<div class="textView" data-renderMode="text"><div></div><div class="textView-psalmBody" data-dynamics="true"></div></div>',
+      '<div class="textView" data-renderMode="text"><div></div><div class="textView-psalmBody" data-dynamics="true"></div><div class="textView-attribution">Rendered using the <a href="https://library.psalterapp.com">Integrated Psalter Library</a>, from psalterapp.com and using tune and text data, by permission.</div></div>',
     );
   });
 

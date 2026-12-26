@@ -47,6 +47,13 @@ export interface AbcBuildOptions {
   readonly hideComposer: boolean;
 }
 
+/** Attribution text included at the bottom of generated ABC notation strings. */
+export const ABC_ATTRIBUTION_TEXT =
+  'Rendered using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.';
+
+/** ABC directive line emitted at the end of {@link buildAbc} output. */
+export const ABC_ATTRIBUTION_LINE = `%%center ${ABC_ATTRIBUTION_TEXT}`;
+
 /** Default options matching the legacy Scottish Metrical Psalter staff builder. */
 export const DEFAULT_ABC_BUILD_OPTIONS: AbcBuildOptions = {
   dynamics: false,
@@ -681,5 +688,5 @@ export function buildAbc(
     return staff;
   });
 
-  return header + systems.join('');
+  return `${header}${systems.join('')}${ABC_ATTRIBUTION_LINE}\n`;
 }

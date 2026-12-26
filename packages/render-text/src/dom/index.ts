@@ -410,5 +410,18 @@ export function renderText(
   }
 
   root.appendChild(body);
+
+  const attribution = target.createElement('div');
+  attribution.className = 'textView-attribution';
+  attribution.appendChild(target.createTextNode('Rendered using the '));
+  const link = target.createElement('a');
+  link.setAttribute('href', 'https://library.psalterapp.com');
+  link.appendChild(target.createTextNode('Integrated Psalter Library'));
+  attribution.appendChild(link);
+  attribution.appendChild(
+    target.createTextNode(', from psalterapp.com and using tune and text data, by permission.'),
+  );
+  root.appendChild(attribution);
+
   return root;
 }

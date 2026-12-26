@@ -7,6 +7,7 @@ import { parseConcreteSelection } from '@integrated-psalter/selection/concrete';
 import { buildPsalmSelectionData } from '@integrated-psalter/selection/data';
 import { describe, expect, it } from 'vitest';
 import {
+  ABC_ATTRIBUTION_LINE,
   buildAbc,
   calcStaffFormat,
   METRE_BEATS,
@@ -111,6 +112,9 @@ describe('render-staff/abc unit tests', () => {
     expect(abc).toContain('[V:b0]');
     // Backslash skip markers must be stripped from emitted ABC
     expect(abc).not.toContain('\\');
+    // Attribution directive is emitted at the bottom of the ABC string
+    expect(abc.trimEnd().endsWith(ABC_ATTRIBUTION_LINE)).toBe(true);
+    expect(abc).toContain('Rendered using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.');
   });
 
   it('integrates psalm lyrics with dynamics, lordsName styles, and PsalmSelectionData', () => {

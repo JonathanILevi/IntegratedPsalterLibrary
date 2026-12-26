@@ -26,6 +26,19 @@ export const STAFF_VIEW_CSS = `svg.abcjsStaffView,
     fill: #00b;
   }
 }
+
+.abcjsStaffView-attribution {
+  margin-block-start: 1em;
+  font-size: 0.75em;
+  text-align: center;
+  color: inherit;
+  opacity: 0.75;
+}
+
+.abcjsStaffView-attribution a {
+  color: inherit;
+  text-decoration: underline;
+}
 `;
 
 const STYLE_ELEMENT_ID = 'integrated-psalter-staff-view-styles';
