@@ -172,6 +172,37 @@ w x y z one two
     expect(abc).toContain('w:[1] a b ~ c d e f g h');
   });
 
+  it('emits double hyphens for em-dash (<-->) marks in staff lyrics', () => {
+    const tune = parseTuneData(SAMPLE_TUNE_ABBEY);
+    const psalm = parsePsalmData(`metre: CM
+from_verses: 8
+to_verses: 8
+
+---
+
+{8}{d|f}Sal<->va<-->tion doth ap<->per<->tain
+my med<->i<->ta<-->tion.
+Sal<->va<-->tion doth ap<->per<->tain
+my med<->i<->ta<-->tion.
+`);
+    const spec = { portions: [{ psalmData: psalm, stanzaFrom: 0, stanzaTo: 1 }] };
+
+    const defaultStanzas = parseStaffPsalmStanzas(spec);
+    expect(defaultStanzas[0]![0]).toBe('8~Sal-va--tion doth ap-per-tain');
+    expect(defaultStanzas[0]![1]).toBe('my med-i-ta--tion.');
+
+    const pronoStanzas = parseStaffPsalmStanzas(spec, { pronoMarks: true });
+    expect(pronoStanzas[0]![0]).toBe('8~Sal-va--tion doth ap-per-tain');
+    expect(pronoStanzas[0]![1]).toBe('my med-i-ta--tion.');
+
+    const abc = buildAbc(tune, spec, { staffFormat: 'swa tb' });
+    const lyricLines = abc.split('\n').filter((line) => line.startsWith('w:'));
+    expect(lyricLines).toHaveLength(2);
+    expect(lyricLines[0]).toBe('w:[8] Sal-va--tion doth ap-per-tain my med-i-ta--tion. ');
+    expect(lyricLines[1]).toBe('w:Sal-va--tion doth ap-per-tain my med-i-ta--tion. ');
+    expect(lyricLines.join('\n')).not.toContain('*');
+  });
+
   it('exposes metre beat tables matching all canonical metres', () => {
     expect(METRE_BEATS.CM).toEqual([8, 6, 8, 6]);
     expect(METRE_BEATS['66 66 88']).toEqual([6, 6, 6, 6, 4, 4, 4, 4]);

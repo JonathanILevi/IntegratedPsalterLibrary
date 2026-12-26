@@ -267,6 +267,8 @@ function renderStaffNodes(
           out += '-';
         } else if (node.markType.kind === 'space') {
           out += '~';
+        } else if (node.markType.kind === 'emDash') {
+          out += '--';
         }
         break;
       case 'tag':
