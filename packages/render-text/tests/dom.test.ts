@@ -397,6 +397,26 @@ describe('render-text dom & styles', () => {
     );
   });
 
+  it('omits attribution footer on psalterapp.com domains and includes it elsewhere', () => {
+    const p1 = parsePsalmData(PSALM_1_RAW);
+    const data = buildPsalmSelectionData(parseConcreteSelection('Psalm 1'), [p1]);
+
+    const renderWithHost = (hostname: string) => {
+      const fakeDoc = {
+        ...createFakeDocument(),
+        location: { hostname },
+      } as unknown as Document;
+      const el = renderText(data, {}, fakeDoc) as unknown as FakeElement;
+      return el.toHtml();
+    };
+
+    expect(renderWithHost('psalterapp.com')).not.toContain('textView-attribution');
+    expect(renderWithHost('app.psalterapp.com')).not.toContain('textView-attribution');
+    expect(renderWithHost('PSALTERAPP.COM')).not.toContain('textView-attribution');
+    expect(renderWithHost('notpsalterapp.com')).toContain('textView-attribution');
+    expect(renderWithHost('example.com')).toContain('textView-attribution');
+  });
+
   it('renders empty document without titleArea', () => {
     const html = renderToHtmlString({
       title: { psalmTitle: '', longPsalmTitle: null },

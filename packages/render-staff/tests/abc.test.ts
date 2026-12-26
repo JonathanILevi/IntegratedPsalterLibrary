@@ -114,7 +114,7 @@ describe('render-staff/abc unit tests', () => {
     expect(abc).not.toContain('\\');
     // Attribution directive is emitted at the bottom of the ABC string
     expect(abc.trimEnd().endsWith(ABC_ATTRIBUTION_LINE)).toBe(true);
-    expect(abc).toContain('Rendered using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.');
+    expect(abc).toContain('Compiled using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.');
   });
 
   it('integrates psalm lyrics with dynamics, lordsName styles, and PsalmSelectionData', () => {
@@ -201,6 +201,159 @@ my med<->i<->ta<-->tion.
     expect(lyricLines[0]).toBe('w:[8] Sal-va--tion doth ap-per-tain my med-i-ta--tion. ');
     expect(lyricLines[1]).toBe('w:Sal-va--tion doth ap-per-tain my med-i-ta--tion. ');
     expect(lyricLines.join('\n')).not.toContain('*');
+  });
+
+  it('formats mid-line dynamics as custom prefix columns (Psalm 117)', () => {
+    const tune = parseTuneData(SAMPLE_TUNE_ABBEY);
+    const psalm117 = parsePsalmData(`metre: CM
+from_verses: 1, 2
+to_verses: 1, 2
+
+---
+
+{1}{d|mf}O give ye praise un<->to the {L|Lord},
+all na<-->tions that be;
+Like<->wise, ye peo<->ple all, ac<->cord{m|_}
+his name to mag<->ni<->fy.
+
+{2}For great to us-ward ev<->er are
+his lov<->ing-kind<->ness<->es:
+{L|His} truth en<->dures for ev<->er<->more.
+{d|f}The {L|Lord} O do ye bless.
+`);
+    const spec = { portions: [{ psalmData: psalm117, stanzaFrom: 0, stanzaTo: 2 }] };
+
+    const abcWithDyn = buildAbc(tune, spec, { dynamics: true, staffFormat: 'swa tb' });
+    const dynLines = abcWithDyn.split('\n').filter((line) => line.startsWith('w:'));
+    expect(dynLines).toEqual([
+      'w:[1|mf] O give ye praise un-to the Lord, all na--tions that be; ',
+      'w:[2] For great to us-ward ev-er are his lov-ing-kind-ness-es: ',
+      'w:Like-wise, ye peo-ple all, ac-cord his name to mag-ni-fy. ',
+      'w:His truth en-dures for ev-er-more. [|f] The Lord O do ye bless. ',
+    ]);
+
+    const abcNoDyn = buildAbc(tune, spec, { dynamics: false, staffFormat: 'swa tb' });
+    const noDynLines = abcNoDyn.split('\n').filter((line) => line.startsWith('w:'));
+    expect(noDynLines).toEqual([
+      'w:[1] O give ye praise un-to the Lord, all na--tions that be; ',
+      'w:[2] For great to us-ward ev-er are his lov-ing-kind-ness-es: ',
+      'w:Like-wise, ye peo-ple all, ac-cord his name to mag-ni-fy. ',
+      'w:His truth en-dures for ev-er-more. The Lord O do ye bless. ',
+    ]);
+  });
+
+  it('formats mid-line verse-only and verse+dynamic markers', () => {
+    const tune = parseTuneData(SAMPLE_TUNE_ABBEY);
+    const psalm23 = parsePsalmData(SAMPLE_PSALM_23);
+    const psalm23Spec = { portions: [{ psalmData: psalm23, stanzaFrom: 0, stanzaTo: 1 }] };
+
+    const abc23Dyn = buildAbc(tune, psalm23Spec, { dynamics: true, staffFormat: 'swa tb' });
+    expect(abc23Dyn).toContain("[1|p] The Lord's my shep-herd, I'll not want. [2] He makes me down to lie ");
+
+    const abc23NoDyn = buildAbc(tune, psalm23Spec, { dynamics: false, staffFormat: 'swa tb' });
+    expect(abc23NoDyn).toContain("[1] The Lord's my shep-herd, I'll not want. [2] He makes me down to lie ");
+
+    const psalm1Style = parsePsalmData(`metre: CM
+from_verses: 3, 4
+to_verses: 3, 4
+
+---
+
+And all he doth shall pros<->per well
+{4}{d|mp}The wick<->ed are not so;
+But like they are un<->to the chaff,
+which wind drives to and fro.
+`);
+    const ps1Spec = { portions: [{ psalmData: psalm1Style, stanzaFrom: 0, stanzaTo: 1 }] };
+
+    const abc1Dyn = buildAbc(tune, ps1Spec, { dynamics: true, staffFormat: 'swa tb' });
+    expect(abc1Dyn).toContain('w:[3] And all he doth shall pros-per well [4|mp] The wick-ed are not so; ');
+
+    const abc1NoDyn = buildAbc(tune, ps1Spec, { dynamics: false, staffFormat: 'swa tb' });
+    expect(abc1NoDyn).toContain('w:[3] And all he doth shall pros-per well [4] The wick-ed are not so; ');
+  });
+
+  it('formats mid-psalm-line dynamics and preserves parenthesized text', () => {
+    const tune = parseTuneData(SAMPLE_TUNE_ABBEY);
+    const psalm = parsePsalmData(`metre: CM
+from_verses: 1
+to_verses: 1
+
+---
+
+Set free; {d|m}then shall my tongue a<->loud
+to him. {d|ff}The {L|Lord} praise ye.
+a b (two words) c d e f
+{d|f}(for mer<->cy hath he ev{f|er}.)
+`);
+    const spec = { portions: [{ psalmData: psalm, stanzaFrom: 0, stanzaTo: 1 }] };
+
+    const abcDyn = buildAbc(tune, spec, { dynamics: true, staffFormat: 'swa tb' });
+    const dynLines = abcDyn.split('\n').filter((line) => line.startsWith('w:'));
+    expect(dynLines[0]).toBe(
+      'w:[1] Set free; [|m] then shall my tongue a-loud to him. [|ff] The Lord praise ye. ',
+    );
+    expect(dynLines[1]).toBe(
+      'w:a b (two words) c d e f [|f] (for mer-cy hath he ever.) ',
+    );
+
+    const psalmParenWord = parsePsalmData(`metre: CM
+from_verses: 1
+to_verses: 1
+
+---
+
+Set free; {d|m}then shall my tongue a<->loud
+to him. {d|ff}The {L|Lord} praise ye.
+a b (word) c d e f g
+{d|f}(for mer<->cy hath he ev{f|er}.)
+`);
+    const abcNoDyn = buildAbc(
+      tune,
+      { portions: [{ psalmData: psalmParenWord, stanzaFrom: 0, stanzaTo: 1 }] },
+      { dynamics: false, staffFormat: 'swa tb' },
+    );
+    const noDynLines = abcNoDyn.split('\n').filter((line) => line.startsWith('w:'));
+    expect(noDynLines[1]).toBe(
+      'w:a b (word) c d e f g (for mer-cy hath he ever.) ',
+    );
+  });
+
+  it('keeps skipNotes aligned before mid-line prefix columns', () => {
+    const tune = parseTuneData(`title: Mid-line Skip Test
+metre: CM
+
+---
+
+M:4/4
+L:1/4
+K:Cmaj
+
+---
+
+words: 12
+C D\\ E F G A B c | d e f g a b |
+C D E F G A B c | d e f g a b |
+C D E F G A B c | d e f g a b |
+C D E F G A B c | d e f g a b |
+`);
+    const psalm = parsePsalmData(`metre: CM
+from_verses: 1
+to_verses: 1
+
+---
+
+a b {d|f}c d e f g h
+{2}{d|p}i j k l m n
+o p q r s t u v
+w x y z one two
+`);
+    const abc = buildAbc(
+      tune,
+      { portions: [{ psalmData: psalm, stanzaFrom: 0, stanzaTo: 1 }] },
+      { dynamics: true },
+    );
+    expect(abc).toContain('w:[1] a b ~ [|f] c d e f g h [2|p] i j k l m n ');
   });
 
   it('exposes metre beat tables matching all canonical metres', () => {

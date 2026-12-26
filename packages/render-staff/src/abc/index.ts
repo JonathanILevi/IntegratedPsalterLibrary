@@ -49,7 +49,7 @@ export interface AbcBuildOptions {
 
 /** Attribution text included at the bottom of generated ABC notation strings. */
 export const ABC_ATTRIBUTION_TEXT =
-  'Rendered using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.';
+  'Compiled using the Integrated Psalter Library (https://library.psalterapp.com), from psalterapp.com and using tune and text data, by permission.';
 
 /** ABC directive line emitted at the end of {@link buildAbc} output. */
 export const ABC_ATTRIBUTION_LINE = `%%center ${ABC_ATTRIBUTION_TEXT}`;
@@ -410,18 +410,56 @@ function getPsalmTitleFromInput(psalmInput: AbcPsalmInput): string | undefined {
   return psalmInput.title || undefined;
 }
 
-const LEADING_HEAD_MARKER_RE = /^(?:(\d+[ab]?)~)?(?:\((\w+)\))?/;
+const LYRIC_PREFIX_WITH_DYNAMICS_RE =
+  /(^|[ \-*_|])(?:(\d+[ab]?)~(?:\((\w+)\))?|\((\w+)\))/g;
+const LYRIC_PREFIX_VERSE_ONLY_RE = /(^|[ \-*_|])(\d+[ab]?)~/g;
 
-function formatLyricLineWithPrefix(line: string, skipNotes: readonly number[]): string {
-  const match = LEADING_HEAD_MARKER_RE.exec(line);
-  const verse = match?.[1];
-  const dynamic = match?.[2];
-  if (!verse && !dynamic) {
-    return addSkipNotesToLine(line, skipNotes);
-  }
-  const rest = addSkipNotesToLine(line.slice(match[0].length), skipNotes);
+function formatPrefixReplacement(
+  fullLine: string,
+  matchLen: number,
+  offset: number,
+  sep: string,
+  verse: string | undefined,
+  dynamic: string | undefined,
+): string {
   const prefix = dynamic ? `[${verse ?? ''}|${dynamic}]` : `[${verse}]`;
-  return rest ? `${prefix} ${rest}` : prefix;
+  const afterIdx = offset + matchLen;
+  const hasFollowing = afterIdx < fullLine.length && fullLine[afterIdx] !== ' ';
+  return `${sep}${prefix}${hasFollowing ? ' ' : ''}`;
+}
+
+function formatLyricLineWithPrefix(
+  line: string,
+  skipNotes: readonly number[],
+  dynamics: boolean,
+): string {
+  const withSkips = addSkipNotesToLine(line, skipNotes);
+  if (dynamics) {
+    return withSkips.replace(
+      LYRIC_PREFIX_WITH_DYNAMICS_RE,
+      (
+        match,
+        sep: string,
+        verse: string | undefined,
+        dynWithVerse: string | undefined,
+        dynOnly: string | undefined,
+        offset: number,
+      ) =>
+        formatPrefixReplacement(
+          withSkips,
+          match.length,
+          offset,
+          sep,
+          verse,
+          dynWithVerse ?? dynOnly,
+        ),
+    );
+  }
+  return withSkips.replace(
+    LYRIC_PREFIX_VERSE_ONLY_RE,
+    (match, sep: string, verse: string, offset: number) =>
+      formatPrefixReplacement(withSkips, match.length, offset, sep, verse, undefined),
+  );
 }
 
 function addSkipNotesToLine(line: string, skipNotes: readonly number[]): string {
@@ -555,6 +593,7 @@ function formatSystemPart(
   rawLineNums: string,
   psalmText: readonly (readonly string[])[] | null,
   tuneData: TuneData,
+  dynamics: boolean,
 ): string {
   const skipNotes: number[] = [];
 
@@ -635,7 +674,7 @@ function formatSystemPart(
       line += `${sliced.replaceAll('_', '~\u0332')} `;
     }
 
-    words += `\nw:${formatLyricLineWithPrefix(line, skipNotes)}`;
+    words += `\nw:${formatLyricLineWithPrefix(line, skipNotes, dynamics)}`;
   }
 
   return content + words;
@@ -685,6 +724,7 @@ export function buildAbc(
         getWordsForVoice(system.words, voice),
         psalmText,
         tuneData,
+        opts.dynamics,
       )}\n`;
     }
     return staff;

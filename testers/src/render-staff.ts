@@ -305,7 +305,6 @@ async function refresh(): Promise<void> {
       () => buildAbc(tuneData, null, { integrate: false, staffFormat: synthFormat }),
       {
         staffWidth: Number.isFinite(staffWidth) ? Math.max(300, staffWidth) : 960,
-        scale: Number.isFinite(scale) ? scale : 1,
         oneSvgPerLine: toggleOneSvg.checked,
       },
       {
@@ -318,6 +317,7 @@ async function refresh(): Promise<void> {
       return;
     }
 
+    result.element.style.setProperty('zoom', String(Number.isFinite(scale) ? scale : 1));
     activeResult = result;
     activeResult.controller.loop = toggleLoop.checked;
     activeResult.controller.addEventListener('statechange', (ev) => {
@@ -373,7 +373,7 @@ themeToggleBtn.addEventListener('click', () => {
 inputScale.addEventListener('input', () => {
   const scale = Number.parseFloat(inputScale.value);
   scaleLabel.textContent = scale.toFixed(2);
-  activeResult?.changeScale(scale);
+  activeResult?.element.style.setProperty('zoom', String(scale));
 });
 
 playPauseBtn.addEventListener('click', () => activeResult?.controller.togglePlay());

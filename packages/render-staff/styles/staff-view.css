@@ -15,9 +15,13 @@ svg.abcjsStaffView,
 }
 
 .abcjsStaffView .abcjs-lyric-prefix-1 {
-  font-size: 15px;
-  transform: translateY(-0.2em);
+  transform: translateY(-3px);
   fill: #666;
+}
+
+/* Size the inner tspan only, so the outer tspan's dy (1.2em) keeps the lyric font's em and rows stay aligned. */
+.abcjsStaffView .abcjs-lyric-prefix-1 tspan tspan {
+  font-size: 15px;
 }
 
 @media not print {

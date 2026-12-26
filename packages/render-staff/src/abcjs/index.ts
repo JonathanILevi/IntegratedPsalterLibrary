@@ -1,5 +1,4 @@
 import { ABC_ATTRIBUTION_LINE, type AbcBuildOptions } from '../abc/index.js';
-import { scaleAbcjs } from './scale.js';
 import {
   resolveAbcjs,
   type AbcjsLike,
@@ -8,14 +7,12 @@ import {
 } from './types.js';
 
 export * from './types.js';
-export * from './scale.js';
 export * from './animator.js';
 export * from './seeker.js';
 
 /** Options for rendering ABC notation via `abcjs`. */
 export interface StaffRenderOptions extends Partial<AbcBuildOptions> {
   readonly staffWidth?: number;
-  readonly scale?: number;
   readonly oneSvgPerLine?: boolean;
   readonly abcjs?: AbcjsLike;
   readonly document?: Document;
@@ -27,7 +24,17 @@ export interface StaffRenderResult {
   readonly element: HTMLElement;
   readonly visualObj: AbcjsTuneObject;
   readonly abc: string;
-  changeScale(scale: number): void;
+}
+
+function isPsalterAppDomain(doc: Document): boolean {
+  const hostname =
+    doc.location?.hostname ??
+    (typeof globalThis.location !== 'undefined' ? globalThis.location?.hostname : undefined);
+  if (!hostname) {
+    return false;
+  }
+  const normalized = hostname.toLowerCase();
+  return normalized === 'psalterapp.com' || normalized.endsWith('.psalterapp.com');
 }
 
 function createStaffAttributionElement(doc: Document): HTMLElement {
@@ -97,7 +104,6 @@ export function renderAbcSync(
   }
 
   let el: HTMLElement;
-  let scaleTarget: Element;
   if (oneSvgPerLine) {
     const wrapper = doc.createElement('div');
     for (const child of Array.from(dummyEl.children)) {
@@ -106,16 +112,12 @@ export function renderAbcSync(
       }
     }
     el = wrapper;
-    scaleTarget = wrapper;
   } else {
     const wrapper = doc.createElement('div');
     const firstSvg = dummyEl.firstElementChild as HTMLElement | null;
     if (firstSvg) {
       firstSvg.removeAttribute('style');
       wrapper.appendChild(firstSvg);
-      scaleTarget = firstSvg;
-    } else {
-      scaleTarget = wrapper;
     }
     el = wrapper;
   }
@@ -123,14 +125,11 @@ export function renderAbcSync(
   el.classList.add('abcjsStaffView');
   el.setAttribute('data-render-mode', 'staff');
 
-  const changeScale = scaleAbcjs(scaleTarget);
-  if (options.scale !== undefined) {
-    changeScale(options.scale);
+  if (!/(^|\.)psalterapp\.com$/.test((doc ?? window).location?.hostname.toLowerCase())) {
+    el.appendChild(createStaffAttributionElement(doc));
   }
 
-  el.appendChild(createStaffAttributionElement(doc));
-
-  return { element: el, visualObj, abc, changeScale };
+  return { element: el, visualObj, abc };
 }
 
 /** Resolves `abcjs` and renders an ABC notation string into a detached staff element. */

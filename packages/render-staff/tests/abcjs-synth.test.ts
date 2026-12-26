@@ -218,6 +218,26 @@ describe('render-staff/abcjs & synth helpers', () => {
     expect(html).toContain(
       '<div class="abcjsStaffView-attribution">Rendered using the <a href="https://library.psalterapp.com">Integrated Psalter Library</a>, from psalterapp.com and using tune and text data, by permission.</div>',
     );
+
+    // Omits attribution footer on psalterapp.com and subdomains, includes it on other domains
+    for (const [hostname, shouldHaveAttribution] of [
+      ['psalterapp.com', false],
+      ['app.psalterapp.com', false],
+      ['PSALTERAPP.COM', false],
+      ['notpsalterapp.com', true],
+      ['example.com', true],
+    ] as const) {
+      const hostDoc = {
+        ...fakeDoc,
+        location: { hostname },
+      } as unknown as Document;
+      const hostRes = renderAbcSync(inputAbc, mockAbcjs, {
+        document: hostDoc,
+        oneSvgPerLine: false,
+      });
+      const hostHtml = (hostRes.element as unknown as FakeElement).toHtml();
+      expect(hostHtml.includes('abcjsStaffView-attribution')).toBe(shouldHaveAttribution);
+    }
   });
 
   it('satisfies AbcjsLike structural interface with minimal mock', () => {
