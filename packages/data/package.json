@@ -1,9 +1,19 @@
 {
   "name": "@integrated-psalter/data",
   "version": "0.1.0",
+  "description": "Metre, portion, markup, ABC tune compiler, and offline-first catalog loaders for the Integrated Psalter library. Data accessed by default from v1.data.psalterapp.com is separately licensed.",
   "type": "module",
   "sideEffects": false,
-  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JonathanILevi/IntegratedPsalterLibrary.git",
+    "directory": "packages/data"
+  },
+  "homepage": "https://library.psalterapp.com/",
+  "publishConfig": {
+    "access": "public"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
@@ -53,6 +63,7 @@
   "files": [
     "dist",
     "docs",
+    "LICENSE.md",
     "README.md"
   ]
 }

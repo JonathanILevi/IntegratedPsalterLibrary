@@ -1,0 +1,15 @@
+{
+  "hosting": {
+    "site": "integrated-psalter-library",
+    "public": "site",
+    "predeploy": [
+      "npm run build:site"
+    ],
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**",
+      "CNAME"
+    ]
+  }
+}

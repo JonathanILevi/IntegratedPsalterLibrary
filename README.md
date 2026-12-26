@@ -102,4 +102,4 @@ Full-corpus tests validate against local `.psalm` and `.tune` files via `PSALTER
 
 ## License
 
-See [LICENSE.md](./LICENSE.md).
+Library code is licensed under [LICENSE.md](./LICENSE.md). Data accessed by default from `https://v1.data.psalterapp.com` is hosted separately and is subject to a different license.

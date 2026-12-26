@@ -1,9 +1,19 @@
 {
   "name": "@integrated-psalter/render-staff",
   "version": "0.1.0",
+  "description": "ABC notation builder, ABCJS SVG staff renderer, and Web Audio synthesizer for the Integrated Psalter library.",
   "type": "module",
   "sideEffects": false,
-  "license": "SEE LICENSE IN ../../LICENSE.md",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/JonathanILevi/IntegratedPsalterLibrary.git",
+    "directory": "packages/render-staff"
+  },
+  "homepage": "https://library.psalterapp.com/",
+  "publishConfig": {
+    "access": "public"
+  },
   "dependencies": {
     "@integrated-psalter/data": "0.1.0",
     "@integrated-psalter/selection": "0.1.0"
@@ -42,6 +52,7 @@
   "files": [
     "dist",
     "styles",
+    "LICENSE.md",
     "README.md"
   ]
 }
