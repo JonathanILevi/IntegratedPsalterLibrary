@@ -60,6 +60,25 @@ describe('selection concrete resolution', () => {
     checkResolve('Psalm 16:6-end', [cp('16', 4, 10)], null, 'Psalm 16:6-11˙');
     checkResolve('Psalm 119:169-end', [cp('119', 126, 132)], null, 'Psalm 119:169-176˙');
     checkResolve('Psalm 23: 1-3, 5-end', [cp('23', 0, 2), cp('23', 3, 5)], null, 'Psalm 23:1-3,5-6˙');
+    checkResolve(
+      'Psalm 62:1-7,12; Argyle',
+      [cp('62', 0, 7), cp('62', 11, 12)],
+      'argyle',
+      'Psalm 62:1-7,12˙',
+    );
+    checkResolve('Psalm 62:12', [cp('62', 11, 12)], null, 'Psalm 62:12˙');
+    checkResolve(
+      'Psalm 62:1-7,12˙; Argyle',
+      [cp('62', 0, 7), cp('62', 11, 12)],
+      'argyle',
+      'Psalm 62:1-7,12˙',
+    );
+    checkResolve(
+      'Psalm 5: 1-3,7,12; Abbey Irish',
+      [cp('5', 0, 2), cp('5', 4, 5), cp('5', 9, 10)],
+      'abbeyirish',
+      'Psalm 5:1-3,7,12˙',
+    );
 
     checkResolve('Psalm 119 Part 1', [cp('119', 0, 6)], null, 'Psalm 119: Part 1');
     checkResolve('Psalm 119 (Part 4)', [cp('119', 18, 24)], null, 'Psalm 119: Part 4');

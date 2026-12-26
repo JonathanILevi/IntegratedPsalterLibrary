@@ -276,7 +276,8 @@ export function resolveSelection(cst: CstNode): ConcreteSelection {
             let toInvalid = false;
 
             if (r.kind.from !== null) {
-              const idx = pInfo.fromVerses.indexOf(r.kind.from.value);
+              const fVal = r.kind.from.value.replace(/˙+$/, '');
+              const idx = pInfo.fromVerses.indexOf(fVal);
               if (idx !== -1) {
                 stanzaFrom = idx;
               } else {
@@ -375,7 +376,8 @@ export function resolveSelection(cst: CstNode): ConcreteSelection {
       const fInfo = getPsalmInfo(fromPsalmName);
       let fStanzaFrom = 0;
       if (fromVerse !== null) {
-        const idx = fInfo.fromVerses.indexOf(fromVerse.value);
+        const fvVal = fromVerse.value.replace(/˙+$/, '');
+        const idx = fInfo.fromVerses.indexOf(fvVal);
         if (idx === -1) {
           throw new ConcreteSelectionError('INVALID_VERSE', {
             psalm: fromPsalmName,
