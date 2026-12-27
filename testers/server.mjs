@@ -83,7 +83,14 @@ export function createTestersServer(options = {}) {
   const packagesDir = path.join(rootDir, 'packages');
   const psalmsDir = path.join(dataDir, 'psalms');
   const tunesDir = path.join(dataDir, 'tunes');
-  const abcjsBundlePath = path.join(rootDir, 'node_modules', 'abcjs', 'dist', 'abcjs-basic-min.js');
+  const abcjsBundlePath = path.join(
+    rootDir,
+    'node_modules',
+    '@integrated-psalter',
+    'abcjs',
+    'dist',
+    'abcjs-basic-min.js',
+  );
 
   return http.createServer((req, res) => {
     const method = req.method || 'GET';
@@ -163,8 +170,15 @@ export function createTestersServer(options = {}) {
       return;
     }
 
-    if (pathname === '/vendor/abcjs-basic-min.js') {
-      serveStaticFile(res, abcjsBundlePath);
+    if (pathname === '/packages/abcjs/dist/index.js') {
+      fs.readFile(abcjsBundlePath, 'utf8', (err, umd) => {
+        if (err) {
+          sendText(res, 404, 'text/plain; charset=utf-8', 'Not Found');
+          return;
+        }
+        const esm = `const module = { exports: {} };\nconst exports = module.exports;\n${umd}\nconst abcjs = module.exports;\nexport default abcjs;\n`;
+        sendText(res, 200, 'text/javascript; charset=utf-8', esm);
+      });
       return;
     }
 

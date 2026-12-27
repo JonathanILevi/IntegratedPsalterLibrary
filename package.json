@@ -17,7 +17,6 @@
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
-    "abcjs": "file:../abcjs",
     "typescript": "^5.8.0",
     "vitest": "^3.1.0"
   }

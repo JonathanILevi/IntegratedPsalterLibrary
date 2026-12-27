@@ -21,5 +21,3 @@ npm run preview:site  # Serves ./site/ at http://127.0.0.1:4174/
 ## Deploying to `library.psalterapp.com`
 
 Deploy the generated `site/` directory to any static host (GitHub Pages, Cloudflare Pages, Netlify, Firebase Hosting, S3, or Nginx). A `CNAME` file containing `library.psalterapp.com` is generated automatically inside `site/`.
-
-> **Note:** Ensure `node_modules/abcjs/dist/abcjs-basic-min.js` exists before running `npm run build:site` so the Staff Render Tester's `/vendor/abcjs-basic-min.js` bundle is included in `site/vendor/`.

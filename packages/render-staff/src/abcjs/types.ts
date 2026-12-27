@@ -77,7 +77,7 @@ export interface AbcjsLike {
 
 /**
  * Resolves an `abcjs` instance from an explicit argument, `globalThis.ABCJS`,
- * or dynamic `import('abcjs')`. Throws an explicit error if none is available.
+ * or dynamic `import('@integrated-psalter/abcjs')`. Throws an explicit error if none is available.
  */
 export async function resolveAbcjs(explicit?: AbcjsLike): Promise<AbcjsLike> {
   if (explicit) {
@@ -88,7 +88,8 @@ export async function resolveAbcjs(explicit?: AbcjsLike): Promise<AbcjsLike> {
     return globalCandidate;
   }
   try {
-    const mod = (await import('abcjs')) as unknown as {
+    // @ts-expect-error -- @integrated-psalter/abcjs types/index.d.ts is not a module
+    const mod = (await import('@integrated-psalter/abcjs')) as unknown as {
       default?: AbcjsLike;
     } & Partial<AbcjsLike>;
     const resolved =
@@ -104,6 +105,6 @@ export async function resolveAbcjs(explicit?: AbcjsLike): Promise<AbcjsLike> {
     // Fall through to descriptive error below
   }
   throw new Error(
-    'abcjs is not available. Pass `{ abcjs }` explicitly, load abcjs globally as `window.ABCJS`, or install the optional peer dependency `abcjs`.',
+    'abcjs is not available. Pass `{ abcjs }` explicitly, load abcjs globally as `window.ABCJS`, or install `@integrated-psalter/abcjs`.',
   );
 }

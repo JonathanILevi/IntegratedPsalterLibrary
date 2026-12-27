@@ -97,10 +97,10 @@ npm test</code></pre>
         </div>
 
         <div class="callout">
-          <strong>Peer dependency note:</strong> Only <code>@integrated-psalter/render-staff</code>
-          has an optional peer dependency (<code>abcjs ^6.0.0</code>). The pure ABC builder
-          subpath <code>@integrated-psalter/render-staff/abc</code> has zero DOM or <code>abcjs</code>
-          dependencies.
+          <strong>Dependency note:</strong> <code>@integrated-psalter/render-staff</code>
+          depends directly on <code>@integrated-psalter/abcjs</code> (no separate peer install
+          required). The pure ABC builder subpath <code>@integrated-psalter/render-staff/abc</code>
+          still has zero DOM or <code>abcjs</code> runtime dependencies.
         </div>
       </section>
 
@@ -125,6 +125,7 @@ npm test</code></pre>
     "@integrated-psalter/selection/concrete": "/packages/selection/dist/concrete/index.js",
     "@integrated-psalter/selection/data": "/packages/selection/dist/data/index.js",
     "@integrated-psalter/render-text": "/packages/render-text/dist/index.js",
+    "@integrated-psalter/abcjs": "/packages/abcjs/dist/index.js",
     "@integrated-psalter/render-staff": "/packages/render-staff/dist/index.js"
   }
 }

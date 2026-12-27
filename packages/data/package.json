@@ -1,6 +1,6 @@
 {
   "name": "@integrated-psalter/data",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Metre, portion, markup, ABC tune compiler, and offline-first catalog loaders for the Integrated Psalter library. Data accessed by default from v1.data.psalterapp.com is separately licensed.",
   "type": "module",
   "sideEffects": false,

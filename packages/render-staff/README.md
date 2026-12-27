@@ -6,8 +6,6 @@ ABC notation builder, ABCJS SVG staff renderer/animator/seeker, and Web Audio sy
 
 ```bash
 npm install @integrated-psalter/render-staff
-# Optional, for ABCJS rendering and Web Audio playback:
-npm install abcjs
 ```
 
 ## Subpaths

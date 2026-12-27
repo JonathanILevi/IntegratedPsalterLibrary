@@ -172,17 +172,25 @@ export function buildSite() {
     }
   }
 
-  // 4. Copy abcjs browser bundle into /vendor if available
-  const abcjsBundle = path.join(ROOT_DIR, 'node_modules', 'abcjs', 'dist', 'abcjs-basic-min.js');
-  let abcjsCopied = false;
-  if (fs.existsSync(abcjsBundle)) {
-    copyFile(abcjsBundle, path.join(OUT_DIR, 'vendor', 'abcjs-basic-min.js'));
-    abcjsCopied = true;
-  } else {
-    console.warn(
-      `Warning: ${abcjsBundle} not found. Staff Render Tester requires abcjs-basic-min.js at /vendor/abcjs-basic-min.js.`,
+  // 4. Wrap @integrated-psalter/abcjs browser bundle as an ES module under /packages/abcjs/dist/index.js
+  const abcjsBundle = path.join(
+    ROOT_DIR,
+    'node_modules',
+    '@integrated-psalter',
+    'abcjs',
+    'dist',
+    'abcjs-basic-min.js',
+  );
+  if (!fs.existsSync(abcjsBundle)) {
+    throw new Error(
+      `Missing @integrated-psalter/abcjs browser bundle at ${abcjsBundle}. Run "npm install" first.`,
     );
   }
+  const abcjsUmd = fs.readFileSync(abcjsBundle, 'utf8');
+  const abcjsEsm = `const module = { exports: {} };\nconst exports = module.exports;\n${abcjsUmd}\nconst abcjs = module.exports;\nexport default abcjs;\n`;
+  const abcjsOutPath = path.join(OUT_DIR, 'packages', 'abcjs', 'dist', 'index.js');
+  ensureDir(path.dirname(abcjsOutPath));
+  fs.writeFileSync(abcjsOutPath, abcjsEsm, 'utf8');
 
   // 5. Copy and rewrite testers/ into /testers/
   const testersOut = path.join(OUT_DIR, 'testers');
@@ -212,7 +220,7 @@ export function buildSite() {
   // 6. Custom domain file for static hosts (e.g. GitHub Pages)
   fs.writeFileSync(path.join(OUT_DIR, 'CNAME'), `${DOMAIN}\n`, 'utf8');
 
-  return { outDir: OUT_DIR, abcjsCopied };
+  return { outDir: OUT_DIR, abcjsPath: '/packages/abcjs/dist/index.js' };
 }
 
 const isMain =
@@ -230,5 +238,5 @@ if (isMain) {
   for (const sub of TESTER_SUBDIRS) {
     console.log(`  - /testers/${sub}/`);
   }
-  console.log(`  - abcjs vendor bundle: ${result.abcjsCopied ? 'copied' : 'missing'}`);
+  console.log(`  - ${result.abcjsPath}: generated`);
 }

@@ -61,7 +61,7 @@ function collectJsFiles(dir: string, acc: string[] = []): string[] {
 
 function collectBareLibraryImports(jsFiles: readonly string[]): Set<string> {
   const specifiers = new Set<string>();
-  const importRe = /(?:from|import)\s*['"](@integrated-psalter\/[^'"]+)['"]/g;
+  const importRe = /(?:from|import\s*\(?)\s*['"](@integrated-psalter\/[^'"]+)['"]/g;
   for (const file of jsFiles) {
     const src = fs.readFileSync(file, 'utf8');
     let match: RegExpExecArray | null;
@@ -232,7 +232,7 @@ describe('testers/server.mjs HTTP integration', () => {
     expect(res.headers.location).toBe('/selection-cst/');
   });
 
-  it('serves compiled tester JS modules, stylesheets, and abcjs vendor bundle', async () => {
+  it('serves compiled tester JS modules, stylesheets, and @integrated-psalter/abcjs ESM bundle', async () => {
     for (const jsPath of [
       '/dist/hub.js',
       '/dist/shared.js',
@@ -240,12 +240,18 @@ describe('testers/server.mjs HTTP integration', () => {
       '/dist/selection-context.js',
       '/dist/render-text.js',
       '/dist/render-staff.js',
-      '/vendor/abcjs-basic-min.js',
+      '/packages/abcjs/dist/index.js',
     ]) {
       const res = await rawGet(port, jsPath);
       expect(res.status, jsPath).toBe(200);
       expect(res.headers['content-type']).toContain('text/javascript');
+      if (jsPath === '/packages/abcjs/dist/index.js') {
+        expect(res.body).toContain('export default abcjs');
+      }
     }
+
+    const legacyVendor = await rawGet(port, '/vendor/abcjs-basic-min.js');
+    expect(legacyVendor.status).toBe(404);
 
     for (const cssPath of [
       '/packages/render-text/styles/text-view.css',

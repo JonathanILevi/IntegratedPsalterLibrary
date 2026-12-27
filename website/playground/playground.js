@@ -63,6 +63,7 @@ function buildImportMap(origin) {
       '@integrated-psalter/render-text': `${origin}/packages/render-text/dist/index.js`,
       '@integrated-psalter/render-text/dom': `${origin}/packages/render-text/dist/dom/index.js`,
       '@integrated-psalter/render-text/styles': `${origin}/packages/render-text/dist/styles/index.js`,
+      '@integrated-psalter/abcjs': `${origin}/packages/abcjs/dist/index.js`,
       '@integrated-psalter/render-staff': `${origin}/packages/render-staff/dist/index.js`,
       '@integrated-psalter/render-staff/abc': `${origin}/packages/render-staff/dist/abc/index.js`,
       '@integrated-psalter/render-staff/abcjs': `${origin}/packages/render-staff/dist/abcjs/index.js`,
@@ -88,7 +89,6 @@ function buildSrcdoc(code, runId) {
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="stylesheet" href="${origin}/packages/render-text/styles/text-view.css">
   <link rel="stylesheet" href="${origin}/packages/render-staff/styles/staff-view.css">
-  <script src="${origin}/vendor/abcjs-basic-min.js"><\/script>
   <script type="importmap">${importMapJson}<\/script>
   <style>
     body {
