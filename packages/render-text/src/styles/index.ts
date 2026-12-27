@@ -130,6 +130,9 @@ export const TEXT_VIEW_CSS = `.textView {
 .textView-lordsName {
 }
 
+.textView-endtitle {
+}
+
 .textView-attribution {
   margin-block-start: 1.5em;
   font-size: 0.5em;

@@ -47,6 +47,7 @@ export interface PsalmInfo {
   readonly fromVerses: readonly string[];
   readonly toVerses: readonly string[];
   readonly subtitle?: string;
+  readonly endtitle?: string;
   readonly parts?: readonly PsalmPartData[];
 }
 

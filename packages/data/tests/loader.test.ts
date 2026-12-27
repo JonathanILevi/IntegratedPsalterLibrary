@@ -94,6 +94,7 @@ describe('psalm & tune parsers', () => {
   it('parses a sample psalm and computes dynamic marks', () => {
     const data = parsePsalmData(SAMPLE_PSALM);
     expect(data.subtitle).toBe('A Psalm of David.');
+    expect(data.endtitle).toBe('');
     expect(data.metre).toBe('CM');
     expect(data.fromVerses).toEqual(['1', '1b', '3', '3b', '5', '6']);
     expect(data.toVerses).toEqual(['1a', '2', '3a', '4', '5', '6']);
@@ -137,6 +138,22 @@ describe('psalm & tune parsers', () => {
     expect(getWordsForVoice(voiceData.systems[1]!.words, 'a')).toBe('344');
     expect(getWordsForVoice(voiceData.systems[1]!.words, 't')).toBe('344');
     expect(getWordsForVoice(voiceData.systems[1]!.words, 'b')).toBe('344');
+  });
+
+  it('parses optional endtitle header', () => {
+    const raw = `subtitle: A Psalm for Solomon.
+endtitle: The prayers of David the son of Jesse are ended.
+metre: CM
+from_verses: 1
+to_verses: 1
+
+---
+
+{1}Line one
+`;
+    const data = parsePsalmData(raw);
+    expect(data.subtitle).toBe('A Psalm for Solomon.');
+    expect(data.endtitle).toBe('The prayers of David the son of Jesse are ended.');
   });
 
   it('throws typed errors on malformed psalm/tune inputs', () => {

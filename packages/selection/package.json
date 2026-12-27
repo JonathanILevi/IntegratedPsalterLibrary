@@ -1,6 +1,6 @@
 {
   "name": "@integrated-psalter/selection",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Lossless CST selection parser, cursor context/editing engine, normalizer, validator, and selection data builder for the Integrated Psalter library.",
   "type": "module",
   "sideEffects": false,

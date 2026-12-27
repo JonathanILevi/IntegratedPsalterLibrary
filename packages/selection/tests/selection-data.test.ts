@@ -161,6 +161,72 @@ describe('selection data', () => {
     expect(fromCst.psalmData?.title.psalmTitle).toBe('Psalm 3');
     expect(fromCst.tuneData?.title).toBe('Isaac');
   });
+
+  it('includes endtitles only when the last stanza of the psalm is selected', () => {
+    const p72 = parsePsalmData(`subtitle: A Psalm for Solomon.
+endtitle: The prayers of David the son of Jesse are ended.
+metre: CM
+from_verses: 1, 19
+to_verses: 18, 19
+
+---
+
+{1}First line
+{18}Second line
+
+{19}Last line
+`);
+    const p1 = parsePsalmData(PSALM_1_RAW);
+
+    // Full psalm includes endtitle
+    const full = buildPsalmSelectionData(
+      {
+        psalmTitle: { psalmTitle: 'Psalm 72', longPsalmTitle: null },
+        portions: [{ psalm: '72', stanzaRange: { start: 0, end: 2 } }],
+        tune: null,
+      },
+      [p72],
+    );
+    expect(full.endtitles).toEqual(['The prayers of David the son of Jesse are ended.']);
+
+    // Tail portion including last stanza includes endtitle
+    const tail = buildPsalmSelectionData(
+      {
+        psalmTitle: { psalmTitle: 'Psalm 72:19', longPsalmTitle: null },
+        portions: [{ psalm: '72', stanzaRange: { start: 1, end: 2 } }],
+        tune: null,
+      },
+      [p72],
+    );
+    expect(tail.endtitles).toEqual(['The prayers of David the son of Jesse are ended.']);
+
+    // Earlier portion excluding last stanza omits endtitle
+    const head = buildPsalmSelectionData(
+      {
+        psalmTitle: { psalmTitle: 'Psalm 72:1-18', longPsalmTitle: null },
+        portions: [{ psalm: '72', stanzaRange: { start: 0, end: 1 } }],
+        tune: null,
+      },
+      [p72],
+    );
+    expect(head.endtitles).toEqual([]);
+
+    // Multi-psalm selection prefixes endtitle with psalm name
+    const multi = buildPsalmSelectionData(
+      {
+        psalmTitle: { psalmTitle: 'Psalm 1, 72:19', longPsalmTitle: null },
+        portions: [
+          { psalm: '1', stanzaRange: { start: 0, end: 1 } },
+          { psalm: '72', stanzaRange: { start: 1, end: 2 } },
+        ],
+        tune: null,
+      },
+      [p1, p72],
+    );
+    expect(multi.endtitles).toEqual([
+      'Psalm 72: The prayers of David the son of Jesse are ended.',
+    ]);
+  });
 });
 
 const CORPUS_DIR =

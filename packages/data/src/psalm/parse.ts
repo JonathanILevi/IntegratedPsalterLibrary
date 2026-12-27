@@ -55,6 +55,7 @@ export interface PsalmPartData {
 /** Parsed content of a `.psalm` file. */
 export interface PsalmData {
   readonly subtitle: string;
+  readonly endtitle: string;
   readonly metre: Metre;
   readonly fromVerses: readonly string[];
   readonly toVerses: readonly string[];
@@ -98,6 +99,7 @@ export function parsePsalmData(input: string): PsalmData {
   const [headerPart, bodyPart] = splitHeaderAndBody(input);
 
   let subtitle = '';
+  let endtitle = '';
   let metre: Metre | null = null;
   let fromVerses: string[] | null = null;
   let toVerses: string[] | null = null;
@@ -114,6 +116,9 @@ export function parsePsalmData(input: string): PsalmData {
     switch (key) {
       case 'subtitle':
         subtitle = value;
+        break;
+      case 'endtitle':
+        endtitle = value;
         break;
       case 'metre':
         if (!isMetre(value)) throw new PsalmDataError('INVALID_METRE', value);
@@ -142,6 +147,7 @@ export function parsePsalmData(input: string): PsalmData {
 
   return {
     subtitle,
+    endtitle,
     metre,
     fromVerses,
     toVerses,

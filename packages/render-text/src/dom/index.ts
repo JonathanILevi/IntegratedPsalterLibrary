@@ -299,6 +299,25 @@ function buildLineElement(
   return lineEl;
 }
 
+function appendSubtitleText(parent: HTMLElement, text: string, docObj: Document): void {
+  const pattern = /\bLord\b/g;
+  let lastIndex = 0;
+  let match: RegExpExecArray | null;
+  while ((match = pattern.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parent.appendChild(docObj.createTextNode(text.slice(lastIndex, match.index)));
+    }
+    const span = docObj.createElement('span');
+    span.className = 'textView-lordsName';
+    span.appendChild(docObj.createTextNode(match[0]));
+    parent.appendChild(span);
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    parent.appendChild(docObj.createTextNode(text.slice(lastIndex)));
+  }
+}
+
 /**
  * Renders {@link PsalmSelectionData} into a detached DOM element using safe
  * `createElement`/`createTextNode` calls (no `innerHTML`).
@@ -346,7 +365,7 @@ export function renderText(
     for (const sub of data.subtitles) {
       const h6 = target.createElement('h6');
       h6.className = 'textView-subtitle';
-      h6.appendChild(target.createTextNode(sub));
+      appendSubtitleText(h6, sub, target);
       titleArea.appendChild(h6);
     }
 
@@ -410,6 +429,13 @@ export function renderText(
   }
 
   root.appendChild(body);
+
+  for (const endSub of data.endtitles ?? []) {
+    const h6 = target.createElement('h6');
+    h6.className = 'textView-subtitle textView-endtitle';
+    appendSubtitleText(h6, endSub, target);
+    root.appendChild(h6);
+  }
 
   if (!/(^|\.)psalterapp\.com$/.test((target ?? window).location?.hostname.toLowerCase())) {
     const attribution = target.createElement('div');

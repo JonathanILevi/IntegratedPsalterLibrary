@@ -26,6 +26,7 @@ export interface PsalmSelectionData {
   readonly title: PsalmTitle;
   readonly metre: string;
   readonly subtitles: readonly string[];
+  readonly endtitles?: readonly string[];
   readonly parts: readonly PsalmPartData[];
   readonly stanzas: readonly (readonly string[])[];
 }
@@ -92,7 +93,9 @@ export function buildPsalmSelectionData(
   const multiPsalm = distinctPsalms.size > 1;
 
   const seenPsalms = new Set<string>();
+  const seenEndPsalms = new Set<string>();
   const subtitles: string[] = [];
+  const endtitles: string[] = [];
   const parts: PsalmPartData[] = [];
   const stanzas: string[][] = [];
 
@@ -117,6 +120,17 @@ export function buildPsalmSelectionData(
 
     if (stanzaFrom >= stanzaTo) {
       continue;
+    }
+
+    if (
+      psalmData.endtitle.length > 0 &&
+      stanzaTo === totalStanzas &&
+      !seenEndPsalms.has(pName)
+    ) {
+      seenEndPsalms.add(pName);
+      endtitles.push(
+        multiPsalm ? `Psalm ${pName}: ${psalmData.endtitle}` : psalmData.endtitle,
+      );
     }
 
     for (const part of psalmData.parts) {
@@ -149,6 +163,7 @@ export function buildPsalmSelectionData(
     title: selection.psalmTitle,
     metre: psalmDatas[0]?.metre ?? '',
     subtitles,
+    endtitles,
     parts,
     stanzas,
   };

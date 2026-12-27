@@ -443,6 +443,52 @@ describe('render-text dom & styles', () => {
     expect(html).toContain('&lt;img src=x onerror=alert(1)&gt;');
   });
 
+  it('wraps whole-word "Lord" in subtitles with textView-lordsName span', () => {
+    const html = renderToHtmlString({
+      title: { psalmTitle: 'Psalm 18', longPsalmTitle: null },
+      metre: 'CM',
+      subtitles: [
+        'To the chief Musician, A Psalm of David, the servant of the Lord, who spake unto the Lord the words of this song in the day that the Lord delivered him from the hand of all his enemies, and from the hand of Saul: And he said,',
+        'A Prayer of Moses the man of God.',
+        'Lordship and landlord stay plain.',
+      ],
+      parts: [],
+      stanzas: [],
+    });
+    expect(html).toContain(
+      '<h6 class="textView-subtitle">To the chief Musician, A Psalm of David, the servant of the <span class="textView-lordsName">Lord</span>, who spake unto the <span class="textView-lordsName">Lord</span> the words of this song in the day that the <span class="textView-lordsName">Lord</span> delivered him from the hand of all his enemies, and from the hand of Saul: And he said,</h6>',
+    );
+    expect(html).toContain('<h6 class="textView-subtitle">A Prayer of Moses the man of God.</h6>');
+    expect(html).toContain('<h6 class="textView-subtitle">Lordship and landlord stay plain.</h6>');
+  });
+
+  it('renders endtitles after the psalm body and before attribution', () => {
+    const html = renderToHtmlString({
+      title: { psalmTitle: 'Psalm 72', longPsalmTitle: null },
+      metre: 'CM',
+      subtitles: ['A Psalm for Solomon.'],
+      endtitles: ['The prayers of David the son of Jesse are ended.'],
+      parts: [],
+      stanzas: [['{19}And blessed be his glorious name']],
+    });
+    const bodyEnd = html.indexOf('</div>', html.indexOf('class="textView-psalmBody"'));
+    const endSubIdx = html.indexOf(
+      '<h6 class="textView-subtitle textView-endtitle">The prayers of David the son of Jesse are ended.</h6>',
+    );
+    const attrIdx = html.indexOf('class="textView-attribution"');
+    expect(endSubIdx).toBeGreaterThan(bodyEnd);
+    expect(attrIdx).toBeGreaterThan(endSubIdx);
+
+    const withoutEndSub = renderToHtmlString({
+      title: { psalmTitle: 'Psalm 72', longPsalmTitle: null },
+      metre: 'CM',
+      subtitles: ['A Psalm for Solomon.'],
+      parts: [],
+      stanzas: [['{1}O Lord, thy judgments give the king']],
+    });
+    expect(withoutEndSub).not.toContain('textView-endtitle');
+  });
+
   it('works with async fetchPsalmSelectionData()', async () => {
     const data = await fetchPsalmSelectionData('Psalm 1');
     const html = renderToHtmlString(data);

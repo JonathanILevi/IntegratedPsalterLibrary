@@ -17,6 +17,7 @@ export interface RecommendationEntry {
 /** Hosted catalog metadata entry for a psalm. */
 export interface PsalmCatalogInfo {
   readonly subtitle: string;
+  readonly endtitle?: string;
   readonly metre: Metre;
   readonly fromVerses: readonly string[];
   readonly toVerses: readonly string[];
