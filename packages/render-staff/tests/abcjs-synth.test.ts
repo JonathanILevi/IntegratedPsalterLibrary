@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ABC_ATTRIBUTION_LINE } from '../src/abc/index.js';
 import {
+  absolutizeTextLineSpacing,
   renderAbcSync,
   type AbcjsLike,
   type AnimatorController,
@@ -152,6 +153,21 @@ describe('render-staff/abcjs & synth helpers', () => {
         if (idx !== -1) this.children.splice(idx, 1);
       }
 
+      querySelectorAll(selector: string): FakeElement[] {
+        const results: FakeElement[] = [];
+        const tag = selector.toLowerCase();
+        const walk = (node: FakeElement) => {
+          for (const child of node.children) {
+            if (child instanceof FakeElement) {
+              if (child.tagName === tag) results.push(child);
+              walk(child);
+            }
+          }
+        };
+        walk(this);
+        return results;
+      }
+
       toHtml(): string {
         let attrs = '';
         for (const [k, v] of this.attributes) {
@@ -262,5 +278,73 @@ describe('render-staff/abcjs & synth helpers', () => {
       },
     };
     expect(mock.renderAbc('', '')).toHaveLength(1);
+  });
+
+  it('absolutizeTextLineSpacing converts em dy on direct-child tspans only', () => {
+    class MiniEl {
+      readonly tagName: string;
+      readonly attributes = new Map<string, string>();
+      readonly children: MiniEl[] = [];
+
+      constructor(tag: string, attrs: Record<string, string> = {}) {
+        this.tagName = tag.toLowerCase();
+        for (const [k, v] of Object.entries(attrs)) {
+          this.attributes.set(k, v);
+        }
+      }
+
+      getAttribute(k: string): string | null {
+        return this.attributes.get(k) ?? null;
+      }
+
+      setAttribute(k: string, v: string): void {
+        this.attributes.set(k, v);
+      }
+
+      appendChild(child: MiniEl): MiniEl {
+        this.children.push(child);
+        return child;
+      }
+
+      querySelectorAll(selector: string): MiniEl[] {
+        const results: MiniEl[] = [];
+        const tag = selector.toLowerCase();
+        const walk = (node: MiniEl) => {
+          for (const child of node.children) {
+            if (child.tagName === tag) results.push(child);
+            walk(child);
+          }
+        };
+        walk(this);
+        return results;
+      }
+    }
+
+    const root = new MiniEl('div');
+    const svg = root.appendChild(new MiniEl('svg'));
+
+    // Standard lyric text with numeric font-size
+    const lyricText = svg.appendChild(new MiniEl('text', { 'font-size': '13' }));
+    const line1 = lyricText.appendChild(new MiniEl('tspan', { x: '10' }));
+    const line2 = lyricText.appendChild(new MiniEl('tspan', { x: '10', dy: '1.2em' }));
+    const nested = line2.appendChild(new MiniEl('tspan', { dy: '-0.3em' }));
+    const line3 = lyricText.appendChild(new MiniEl('tspan', { x: '10', dy: '1.2em' }));
+    const pxSpan = lyricText.appendChild(new MiniEl('tspan', { x: '10', dy: '10px' }));
+
+    // Text with no font-size attribute should be skipped
+    const noSizeText = svg.appendChild(new MiniEl('text'));
+    const noSizeSpan = noSizeText.appendChild(new MiniEl('tspan', { dy: '1.2em' }));
+
+    absolutizeTextLineSpacing(root as unknown as ParentNode);
+
+    expect(line1.getAttribute('dy')).toBeNull();
+    expect(line2.getAttribute('dy')).toBe('15.6');
+    expect(line3.getAttribute('dy')).toBe('15.6');
+    // Nested tspan (e.g. chord symbol / lyric prefix inner tspan) must be untouched
+    expect(nested.getAttribute('dy')).toBe('-0.3em');
+    // Non-em dy must be untouched
+    expect(pxSpan.getAttribute('dy')).toBe('10px');
+    // Text without font-size must be untouched
+    expect(noSizeSpan.getAttribute('dy')).toBe('1.2em');
   });
 });

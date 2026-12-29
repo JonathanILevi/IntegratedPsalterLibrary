@@ -58,6 +58,22 @@ function stripAbcAttributionLine(abc: string): string {
     .join('\n');
 }
 
+/** Converts abcjs's em-based line `dy` on direct-child tspans into absolute user units (iOS Safari resolves SVG em lengths incorrectly under CSS zoom / text autosizing). */
+export function absolutizeTextLineSpacing(root: ParentNode): void {
+  for (const text of Array.from(root.querySelectorAll('text'))) {
+    const size = parseFloat(text.getAttribute('font-size') ?? '');
+    if (!Number.isFinite(size) || size <= 0) continue;
+    for (const child of Array.from(text.children)) {
+      if (child.tagName.toLowerCase() !== 'tspan') continue;
+      const dy = child.getAttribute('dy');
+      if (!dy || !dy.trim().endsWith('em')) continue;
+      const em = parseFloat(dy);
+      if (!Number.isFinite(em)) continue;
+      child.setAttribute('dy', String(Math.round(em * size * 1000) / 1000));
+    }
+  }
+}
+
 /**
  * Synchronously renders an ABC string using an already-resolved `abcjs` instance.
  */
@@ -121,6 +137,8 @@ export function renderAbcSync(
     }
     el = wrapper;
   }
+
+  absolutizeTextLineSpacing(el);
 
   el.classList.add('abcjsStaffView');
   el.setAttribute('data-render-mode', 'staff');
