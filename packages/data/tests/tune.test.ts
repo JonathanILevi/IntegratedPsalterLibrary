@@ -46,8 +46,8 @@ describe('tune', () => {
     expect(isTuneSlug('notatune')).toBe(false);
     expect(() => parseTuneAliasSlug('notatune')).toThrow(TuneAliasSlugError);
 
-    expect(TUNE_SLUGS).toHaveLength(456);
-    expect(new Set(TUNE_SLUGS).size).toBe(456);
+    expect(TUNE_SLUGS).toHaveLength(457);
+    expect(new Set(TUNE_SLUGS).size).toBe(457);
 
     // TUNE_LIST must be sorted lexicographically
     for (let i = 1; i < TUNE_LIST.length; i++) {

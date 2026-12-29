@@ -76,4 +76,56 @@ describe('recommendations', () => {
     expect(entire.some((r) => r.tune === 'burford')).toBe(false);
     expect(overlap.some((r) => r.tune === 'burford')).toBe(false);
   });
+
+  it('expands recommendations to all <...> variations of a recommended tune', () => {
+    const p23 = parsePsalmName('23');
+    const p23Slugs = getTuneRecommendations(p23).map((r) => r.tune);
+    expect(p23Slugs).toContain('crimondfcc');
+    expect(p23Slugs).toContain('crimondirish');
+
+    const abbeyFcc = getTuneSlug(parseTuneAliasSlug('abbeyfcc'));
+    const abbeyIrish = getTuneSlug(parseTuneAliasSlug('abbeyirish'));
+    const abbeyFccPsalms = getPsalmRecommendations(abbeyFcc).map((r) => r.psalm);
+    const abbeyIrishPsalms = getPsalmRecommendations(abbeyIrish).map((r) => r.psalm);
+    for (const psalm of ['9', '82', '118', '60', '108', '119']) {
+      expect(abbeyFccPsalms).toContain(psalm);
+      expect(abbeyIrishPsalms).toContain(psalm);
+    }
+    expect(getPsalmRecommendations(abbeyFcc)).toEqual(getPsalmRecommendations(abbeyIrish));
+
+    const wigtonIrish = getTuneSlug(parseTuneAliasSlug('wigtonirish'));
+    const wigtownFcc = getTuneSlug(parseTuneAliasSlug('wigtownfcc'));
+    expect(getPsalmRecommendations(wigtonIrish).map((r) => r.psalm)).toContain('32');
+    expect(getPsalmRecommendations(wigtonIrish).map((r) => r.psalm)).toContain('49');
+    expect(getPsalmRecommendations(wigtownFcc).map((r) => r.psalm)).toContain('32');
+    expect(getPsalmRecommendations(wigtownFcc).map((r) => r.psalm)).toContain('49');
+
+    const howard = getTuneSlug(parseTuneAliasSlug('howard'));
+    const howardAmerican = getTuneSlug(parseTuneAliasSlug('howardamerican'));
+    expect(getPsalmRecommendations(howard)).not.toEqual(getPsalmRecommendations(howardAmerican));
+  });
+
+  it('groups tune variations adjacently and merges overlapping recommendations', () => {
+    const p5 = getTuneRecommendations(parsePsalmName('5'));
+    const moraviaFccIdx = p5.findIndex((r) => r.tune === 'moraviafcc');
+    const moraviaIrishIdx = p5.findIndex((r) => r.tune === 'moraviairish');
+    expect(moraviaFccIdx).toBeGreaterThanOrEqual(0);
+    expect(moraviaIrishIdx).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(moraviaFccIdx - moraviaIrishIdx)).toBe(1);
+    expect(p5.filter((r) => r.tune === 'moraviafcc')).toHaveLength(1);
+    expect(p5.filter((r) => r.tune === 'moraviairish')).toHaveLength(1);
+    expect(p5[moraviaFccIdx]!.portion).toBeNull();
+    expect(p5[moraviaIrishIdx]!.portion).toBeNull();
+
+    const p102a = getTuneRecommendations(parsePsalmName('102a'));
+    const stLFccIdx = p102a.findIndex((r) => r.tune === 'stlawrencefcc');
+    const stLIrishIdx = p102a.findIndex((r) => r.tune === 'stlawrenceirish');
+    expect(stLFccIdx).toBeGreaterThanOrEqual(0);
+    expect(stLIrishIdx).toBeGreaterThanOrEqual(0);
+    expect(Math.abs(stLFccIdx - stLIrishIdx)).toBe(1);
+    expect(p102a.filter((r) => r.tune === 'stlawrencefcc')).toHaveLength(1);
+    expect(p102a.filter((r) => r.tune === 'stlawrenceirish')).toHaveLength(1);
+    expect(p102a[stLFccIdx]!.portion?.stanzaRange).toEqual({ start: 9, end: 20 });
+    expect(p102a[stLIrishIdx]!.portion?.stanzaRange).toEqual({ start: 9, end: 20 });
+  });
 });

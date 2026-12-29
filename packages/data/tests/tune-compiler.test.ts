@@ -1,5 +1,5 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { parseTune } from '../src/tune/parse.js';
 import {
@@ -141,6 +141,14 @@ K:Gmaj
     expect(info1.keywords).toEqual(['Sample Keyword']);
 
     expect(compileTuneRecommendations(CUSTOM_ABC)).toEqual(['23', '100a: 1-4']);
+
+    const compiled = compileAbc(CUSTOM_ABC);
+    expect(compiled.recommendations).toEqual([
+      { psalm: '23', verses: '1-end', tune: 'testtunelive', src: 'irish' },
+      { psalm: '23', verses: '1-end', tune: 'altnamelive', src: 'irish' },
+      { psalm: '100a', verses: '1-4', tune: 'testtunelive', src: 'fcc' },
+      { psalm: '100a', verses: '1-4', tune: 'altnamelive', src: 'fcc' },
+    ]);
   });
 
   it('throws AbcCompileError on invalid input', () => {
@@ -152,8 +160,8 @@ K:Gmaj
 
 const hasFullCorpus = existsSync(ABC_DIR) && existsSync(COREWORK_TUNES_DIR);
 
-describe.skipIf(!hasFullCorpus)('full 456-tune corpus parity against corework', () => {
-  it('compiles all 436 .abc files to byte-for-byte identical .tune outputs', () => {
+describe.skipIf(!hasFullCorpus)('full 457-tune corpus parity against corework', () => {
+  it('compiles all 436 .abc files to 457 tunes with legacy corework files byte-for-byte identical', () => {
     const abcFiles = readdirSync(ABC_DIR).filter((f) => f.endsWith('.abc')).sort();
     expect(abcFiles).toHaveLength(436);
 
@@ -163,11 +171,15 @@ describe.skipIf(!hasFullCorpus)('full 456-tune corpus parity against corework', 
       for (const inst of res.instances) compiled.set(inst.slug, inst.tuneText);
     }
 
-    expect(compiled.size).toBe(456);
-    for (const [slug, text] of compiled) {
-      const refPath = join(COREWORK_TUNES_DIR, `${slug}.tune`);
-      expect(existsSync(refPath), `missing reference file for ${slug}`).toBe(true);
-      expect(text, `mismatch for tune "${slug}"`).toBe(readFileSync(refPath, 'utf8'));
+    expect(compiled.size).toBe(457);
+    expect(compiled.has('artaxerxesfcc')).toBe(true);
+    const refFiles = readdirSync(COREWORK_TUNES_DIR).filter((f) => f.endsWith('.tune'));
+    expect(refFiles).toHaveLength(456);
+    for (const file of refFiles) {
+      const slug = basename(file, '.tune');
+      const text = compiled.get(slug);
+      expect(text, `missing compiled tune for ${slug}`).toBeDefined();
+      expect(text, `mismatch for tune "${slug}"`).toBe(readFileSync(join(COREWORK_TUNES_DIR, file), 'utf8'));
     }
   });
 });

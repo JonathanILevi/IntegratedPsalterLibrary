@@ -167,7 +167,7 @@ to_verses: 1
 });
 
 const CORPUS_DIR =
-  process.env.PSALTER_DATA_DIR ?? '/home/jonathan/corework/rust/crates/core/data';
+  process.env.PSALTER_DATA_DIR ?? '/home/jonathan/IntegratedPsalterData/public';
 const hasCorpus =
   existsSync(join(CORPUS_DIR, 'psalms')) && existsSync(join(CORPUS_DIR, 'tunes'));
 
@@ -207,7 +207,7 @@ describe.skipIf(!hasCorpus)('full psalm & tune corpus parity', () => {
     }
   });
 
-  it('parses all 456 canonical .tune files and matches metadata', () => {
+  it('parses all 457 canonical .tune files and matches metadata', () => {
     const tested = new Set<string>();
     for (const alias of TUNE_LIST) {
       const slug = getTuneSlug(alias);
@@ -238,6 +238,6 @@ describe.skipIf(!hasCorpus)('full psalm & tune corpus parity', () => {
       expect(data.origin, `origin mismatch in ${slug}`).toBe(info.origin);
       expect(data.systems.length, `systems empty in ${slug}`).toBeGreaterThan(0);
     }
-    expect(tested.size).toBe(456);
+    expect(tested.size).toBe(457);
   });
 });
