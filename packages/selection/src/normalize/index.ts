@@ -15,6 +15,7 @@ import {
 import {
   cloneCstNode,
   createBoundNode,
+  createBoundToken,
   createBoundVersion,
   createPartRangeNode,
   createPsalmRangeNode,
@@ -22,6 +23,7 @@ import {
   cstPortions,
   cstRanges,
   cstTunes,
+  isAllName,
   isBeginningName,
   isEndName,
   parseCst,
@@ -35,6 +37,10 @@ function isBeginning(s: string): boolean {
 
 function isEnd(s: string): boolean {
   return isEndName(s.replace(/˙+$/, ''));
+}
+
+function isAll(s: string): boolean {
+  return isAllName(s.replace(/˙+$/, ''));
 }
 
 /** Resolves a {@link SelectionMetre} choice for a versioned psalm to version number `1` (`a`) or `2` (`b`). */
@@ -84,8 +90,30 @@ function normalizePsalmNode(node: CstNode): void {
     }
   }
 
-  const psalmStr = node.kind.psalm.value;
+  let psalmStr = node.kind.psalm.value;
+  if (
+    psalmStr.length > 0 &&
+    !isPsalmName(psalmStr) &&
+    node.kind.version &&
+    node.kind.version.spec.kind === 'number'
+  ) {
+    const candidate = `${psalmStr}${node.kind.version.spec.value === 1 ? 'a' : 'b'}`;
+    if (isPsalmName(candidate)) {
+      psalmStr = candidate;
+    }
+  }
   if (psalmStr.length === 0 || !isPsalmName(psalmStr)) {
+    if (cstRanges(node).length === 1) {
+      node.children = node.children.filter((child) => {
+        if (child.kind === 'node' && child.node.kind.kind === 'verseRange') {
+          const vr = child.node.kind;
+          if (vr.to === null && vr.from && isAll(vr.from.value)) {
+            return false;
+          }
+        }
+        return true;
+      });
+    }
     return;
   }
   const pData = getPsalmInfo(psalmStr);
@@ -176,6 +204,11 @@ function normalizePsalmNode(node: CstNode): void {
         vr.from.value = firstFrom;
       }
 
+      if (vr.to === null && vr.from && isAll(vr.from.value)) {
+        vr.from.value = firstFrom;
+        vr.to = createBoundToken(`${lastTo}˙`, vr.from.childIdx);
+      }
+
       if (vr.to && (isEnd(vr.to.value) || vr.to.value === lastTo)) {
         vr.to.value = `${lastTo}˙`;
       }
@@ -224,7 +257,11 @@ function normalizePsalmRangeNode(node: CstNode): void {
     : null;
 
   if (fromData && kind.fromVerse) {
-    if (isBeginning(kind.fromVerse.value) || kind.fromVerse.value === fromData.fromVerses[0]) {
+    if (
+      isBeginning(kind.fromVerse.value) ||
+      isAll(kind.fromVerse.value) ||
+      kind.fromVerse.value === fromData.fromVerses[0]
+    ) {
       kind.fromVerse = null;
     }
   }
@@ -232,6 +269,7 @@ function normalizePsalmRangeNode(node: CstNode): void {
     const lastTo = toData.toVerses[toData.toVerses.length - 1] ?? '';
     if (
       isEnd(kind.toVerse.value) ||
+      isAll(kind.toVerse.value) ||
       kind.toVerse.value === lastTo ||
       kind.toVerse.value === `${lastTo}˙`
     ) {
@@ -454,6 +492,7 @@ export function normalizeSelection(cst: CstNode): CstNode {
               { kind: 'number', value: pv === 'First' ? 1 : 2 },
               { kind: 'suffix' },
             );
+            normalizePsalmNode(child.node);
           }
         }
       }

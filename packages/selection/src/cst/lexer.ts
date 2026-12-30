@@ -1,4 +1,5 @@
 import {
+  ALL_NAMES,
   BEGINNING_NAMES,
   createSpan,
   createToken,
@@ -134,6 +135,11 @@ function matchNamedVerse(input: string, offset: number): readonly [number, Named
   for (const name of END_NAMES) {
     if (startsWithAsciiCi(input, offset, name) && isWordBoundaryAfter(input, offset + name.length)) {
       return [name.length, 'End'];
+    }
+  }
+  for (const name of ALL_NAMES) {
+    if (startsWithAsciiCi(input, offset, name) && isWordBoundaryAfter(input, offset + name.length)) {
+      return [name.length, 'All'];
     }
   }
   return null;

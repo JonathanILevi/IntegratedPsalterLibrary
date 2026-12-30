@@ -23,7 +23,7 @@ export function spanIsEmpty(span: Span): boolean {
 export type KeywordKind = 'Psalm' | 'Part' | 'Verse' | 'Tune' | 'Version';
 
 /** Symbolic or named verse boundaries. */
-export type NamedVerseKind = 'Beginning' | 'End';
+export type NamedVerseKind = 'Beginning' | 'End' | 'All';
 
 /** Aliases recognized as the start of a psalm. */
 export const BEGINNING_NAMES: readonly string[] = [
@@ -44,6 +44,9 @@ export const END_NAMES: readonly string[] = [
   'last',
 ];
 
+/** Aliases recognized as all verses of a psalm (`1-end`). */
+export const ALL_NAMES: readonly string[] = ['all'];
+
 /** Returns `true` if `name` case-insensitively matches any beginning alias. */
 export function isBeginningName(name: string): boolean {
   const lower = name.toLowerCase();
@@ -54,6 +57,12 @@ export function isBeginningName(name: string): boolean {
 export function isEndName(name: string): boolean {
   const lower = name.toLowerCase();
   return END_NAMES.includes(lower);
+}
+
+/** Returns `true` if `name` case-insensitively matches any all-verses alias. */
+export function isAllName(name: string): boolean {
+  const lower = name.toLowerCase();
+  return ALL_NAMES.includes(lower);
 }
 
 /** Canonical metres specifiable in selection strings. */

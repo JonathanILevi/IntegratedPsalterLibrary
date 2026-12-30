@@ -207,6 +207,21 @@ describe('selection parser', () => {
     checkCase('Psalm 23 verse:1-3', [sp(23, ['1-3'])]);
     checkCase('tune: Belmont', [], tBelmont);
     checkCase('Psalm 23; tune: Belmont', [sp(23, [])], tBelmont);
+
+    checkCase('Psalm 23:all', [sp(23, ['all'])]);
+    checkCase('Psalm 23: all', [sp(23, ['all'])]);
+    checkCase('Psalm 23 all', [sp(23, ['all'])]);
+    checkCase('Psalm 23 all; Belmont', [sp(23, ['all'])], tBelmont);
+    checkCase('Psalm 23: 1-3, all', [sp(23, ['1-3', 'all'])]);
+    checkCase('Psalm 23 verses all', [sp(23, ['all'])]);
+    checkCase('Psalm 3: 7-end; Psalm 4: all; Psalm 5: 1-6', [
+      sp(3, ['7-end']),
+      sp(4, ['all']),
+      sp(5, ['1-6']),
+    ]);
+    checkCase('Psalm 23; All Saints New', [sp(23, [])], st('All Saints New'));
+    checkCase('All Saints New', [], st('All Saints New'));
+    checkCase('Tune All Saints New', [], st('All Saints New'));
   });
 
   it('handles parser unit tests including two tunes and metre in tune name', () => {

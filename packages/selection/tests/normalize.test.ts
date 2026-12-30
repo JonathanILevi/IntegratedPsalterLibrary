@@ -63,6 +63,16 @@ describe('selection normalize', () => {
     );
     checkNormalized('Psalm 29:1-8Belmont', 'Psalm 29:1-8; Belmont');
     checkNormalized('Psalm 23:2-5˙; Belmont Irish', 'Psalm 23:2-5; Belmont <Irish>');
+
+    checkNormalized('Psalm 1:all', 'Psalm 1');
+    checkNormalized('Psalm 23 all', 'Psalm 23');
+    checkNormalized('Psalm 23: all; Belmont', 'Psalm 23; Belmont');
+    checkNormalized('Psalm 23: 1-3, all', 'Psalm 23:1-3,1-6˙');
+    checkNormalized('Psalm 3: 7-end; Psalm 4: all; Psalm 5: 1-6', 'Psalm 3:7 - 5:6');
+    checkNormalized('Psalm 100 (LM): all', 'Psalm 100a');
+    checkNormalized('Psalm 100: all; Ernan', 'Psalm 100a; Ernan');
+    checkNormalized('Psalm 100: 1-2, all; Ernan', 'Psalm 100a:1-2,1-5˙; Ernan');
+    checkNormalized('Psalm 23; All Saints New', 'Psalm 23; All Saints New');
   });
 
   it('normalizes version by metre, tune, and sibling portions', () => {

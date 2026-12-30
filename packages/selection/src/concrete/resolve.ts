@@ -26,6 +26,7 @@ import {
   cstPortions,
   cstRanges,
   cstTunes,
+  isAllName,
   parseCst,
   versionSpecEquals,
   type CstNode,
@@ -270,6 +271,14 @@ export function resolveSelection(cst: CstNode): ConcreteSelection {
               portions.push(createConcretePortion(psalmName, stanzaFrom, stanzaTo));
             }
           } else if (r.kind.kind === 'verseRange') {
+            if (
+              r.kind.to === null &&
+              r.kind.from !== null &&
+              isAllName(r.kind.from.value.replace(/˙+$/, ''))
+            ) {
+              portions.push(createConcretePortion(psalmName, 0, pInfo.toVerses.length));
+              continue;
+            }
             let stanzaFrom = 0;
             let stanzaTo = pInfo.toVerses.length;
             let fromInvalid = false;

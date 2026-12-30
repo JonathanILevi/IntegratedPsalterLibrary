@@ -529,6 +529,8 @@ function computeTokenFocus(
     case 'part':
       return 'Part';
     case 'namedVerse':
+      if (inTune) return 'Tune';
+      if (inPart) return 'Part';
       return item.isToVerse ? 'ToVerse' : 'FromVerse';
     case 'number': {
       const suffix = item.token.kind.suffix;

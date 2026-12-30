@@ -629,6 +629,11 @@ export function parseCst(input: string): CstNode {
             currentPsalmIdx = null;
             tuneIdxRef.current = null;
           }
+        } else if (token.kind.kind === 'namedVerse' && currentMode === 'Psalm') {
+          currentMode = 'Tune';
+          currentRangeIdx = null;
+          currentPsalmIdx = null;
+          tuneIdxRef.current = null;
         } else if (token.kind.kind === 'part') {
           currentMode = 'Part';
           currentRangeIdx = null;

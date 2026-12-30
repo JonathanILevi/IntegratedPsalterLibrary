@@ -345,4 +345,14 @@ describe('selection context baseline', () => {
       cursor: 11,
     });
   });
+
+  it('handles "all" as a verse selection and inside tune names', () => {
+    const allCtx = getContextFromStr('Psalm 23: all', 10);
+    expect(allCtx.focus).toBe(FocusType.FromVerse);
+    expect(allCtx.portion).toEqual({ kind: 'verses', from: 'all', to: null });
+
+    const tuneCtx = getContextFromStr('Psalm 23; All Saints New', 10);
+    expect(tuneCtx.focus).toBe(FocusType.Tune);
+    expect(tuneCtx.tune).toBe('All Saints New');
+  });
 });

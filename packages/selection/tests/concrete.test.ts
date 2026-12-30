@@ -98,6 +98,32 @@ describe('selection concrete resolution', () => {
       null,
       'Psalm 3:7 - 5:6',
     );
+
+    checkResolve('Psalm 1:all', [cp('1', 0, 6)], null, 'Psalm 1');
+    checkResolve('Psalm 23 all', [cp('23', 0, 5)], null, 'Psalm 23');
+    checkResolve('Psalm 23: all; Isaac', [cp('23', 0, 5)], 'isaac', 'Psalm 23');
+    checkResolve(
+      'Psalm 23: 1-3, all',
+      [cp('23', 0, 2), cp('23', 0, 5)],
+      null,
+      'Psalm 23:1-3,1-6˙',
+    );
+    checkResolve(
+      'Psalm 3: 7-end; Psalm 4: all; Psalm 5: 1-6',
+      [cp('3', 3, 5), cp('4', 0, 7), cp('5', 0, 4)],
+      null,
+      'Psalm 3:7 - 5:6',
+    );
+    checkResolve('Psalm 100 (LM): all', [cp('100a', 0, 4)], null, 'Psalm 100a');
+    checkResolve('Psalm 100: all; Ernan', [cp('100a', 0, 4)], 'ernan', 'Psalm 100a');
+    checkResolve('version 1 Psalm 100: all', [cp('100a', 0, 4)], null, 'Psalm 100');
+    checkResolve(
+      'version 1 Psalm 100: 1-2, all',
+      [cp('100a', 0, 1), cp('100a', 0, 4)],
+      null,
+      'Psalm 100:1-2,all',
+    );
+    checkResolve('Psalm 23; All Saints New', [cp('23', 0, 5)], 'allsaintsnew', 'Psalm 23');
   });
 
   it('resolves tunes and versioned psalms', () => {
@@ -180,6 +206,12 @@ describe('selection concrete resolution', () => {
       psalm: '23',
       fromInvalid: true,
       toInvalid: false,
+      portionIndex: 0,
+    });
+    checkError('Psalm 23: 1-all', 'INVALID_VERSE', {
+      psalm: '23',
+      fromInvalid: false,
+      toInvalid: true,
       portionIndex: 0,
     });
     checkError('Psalm 23; NotARealTune123', 'INVALID_TUNE', { tune: 'NotARealTune123' });

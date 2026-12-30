@@ -81,6 +81,32 @@ describe('selection lexer', () => {
     expect(tokens[2]!.kind).toEqual({ kind: 'namedVerse', named: 'End' });
     expect(tokens[2]!.text).toBe('end');
     expect(tokens.map((t) => t.text).join('')).toBe(input);
+
+    const allLower = tokenize('all');
+    expect(allLower).toHaveLength(1);
+    expect(allLower[0]!.kind).toEqual({ kind: 'namedVerse', named: 'All' });
+    expect(allLower[0]!.text).toBe('all');
+
+    const allUpper = tokenize('ALL');
+    expect(allUpper).toHaveLength(1);
+    expect(allUpper[0]!.kind).toEqual({ kind: 'namedVerse', named: 'All' });
+    expect(allUpper[0]!.text).toBe('ALL');
+
+    const walsall = tokenize('Walsall');
+    expect(walsall).toHaveLength(1);
+    expect(walsall[0]!.kind).toEqual({ kind: 'word' });
+    expect(walsall[0]!.text).toBe('Walsall');
+
+    const allSaints = tokenize('All Saints New');
+    expect(allSaints).toHaveLength(5);
+    expect(allSaints[0]!.kind).toEqual({ kind: 'namedVerse', named: 'All' });
+    expect(allSaints[0]!.text).toBe('All');
+    expect(allSaints[1]!.kind).toEqual({ kind: 'whitespace' });
+    expect(allSaints[2]!.kind).toEqual({ kind: 'word' });
+    expect(allSaints[2]!.text).toBe('Saints');
+    expect(allSaints[3]!.kind).toEqual({ kind: 'whitespace' });
+    expect(allSaints[4]!.kind).toEqual({ kind: 'word' });
+    expect(allSaints[4]!.text).toBe('New');
   });
 
   it('tokenizes dot suffix and UTF-16 spans', () => {
