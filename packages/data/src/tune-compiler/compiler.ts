@@ -33,7 +33,7 @@ export interface CompiledTuneInstance {
   readonly title: string;
   /** All alias slugs (always includes `slug`). */
   readonly aliases: readonly string[];
-  /** Search keywords from `%%keyword`. */
+  /** Search keyword slugs from `%%keyword` (via `slugifyTuneName`). */
   readonly keywords: readonly string[];
   /** Parsed {@link TuneData} ready for runtime use. */
   readonly data: TuneData;
@@ -228,7 +228,7 @@ export function compileAbc(
         if (!current) {
           throw new AbcCompileError('%%keyword encountered before any T: header');
         }
-        current.keywords.push(stripComment(rawLine.slice('%%keyword '.length)));
+        current.keywords.push(slugifyTuneName(stripComment(rawLine.slice('%%keyword '.length))));
       } else if (rawLine.startsWith('%%rec ')) {
         recDirectives.push(stripComment(rawLine.slice('%%rec '.length)));
       } else if (rawLine.startsWith('P:') || rawLine.startsWith('R:')) {

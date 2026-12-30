@@ -138,7 +138,7 @@ K:Gmaj
 
     const info1 = compileTuneInfo(CUSTOM_ABC, 1);
     expect(info1.aliases).toEqual(['altnamelive', 'livealias']);
-    expect(info1.keywords).toEqual(['Sample Keyword']);
+    expect(info1.keywords).toEqual(['samplekeyword']);
 
     expect(compileTuneRecommendations(CUSTOM_ABC)).toEqual(['23', '100a: 1-4']);
 
