@@ -356,3 +356,103 @@ describe('selection context baseline', () => {
     expect(tuneCtx.tune).toBe('All Saints New');
   });
 });
+
+function focusAt(marked: string): FocusType | null {
+  const cursor = marked.indexOf('|');
+  expect(cursor, `expected "|" cursor marker in "${marked}"`).toBeGreaterThanOrEqual(0);
+  expect(marked.indexOf('|', cursor + 1), `expected single "|" in "${marked}"`).toBe(-1);
+  const text = marked.slice(0, cursor) + marked.slice(cursor + 1);
+  return getContextFromStr(text, cursor).focus;
+}
+
+describe('focus after punctuation', () => {
+  it('focuses the next element after colon (:)', () => {
+    const cases: readonly (readonly [string, FocusType])[] = [
+      ['Psalm 3|:', FocusType.Psalm],
+      ['Psalm 3:|', FocusType.FromVerse],
+      ['Psalm 3: |', FocusType.FromVerse],
+      ['Psalm 100a:|', FocusType.FromVerse],
+      ['Psalm 100 (LM):|', FocusType.FromVerse],
+      ['Psalm :|', FocusType.FromVerse],
+      [':|', FocusType.FromVerse],
+      ['Psalm 7-8:|', FocusType.ToVerse],
+      ['Psalm 3:7-5:|', FocusType.ToVerse],
+      ['Psalm 119 Part:|', FocusType.Part],
+      ['Psalm 3:1-4; Psalm 4:|', FocusType.FromVerse],
+    ];
+    for (const [marked, expected] of cases) {
+      expect(focusAt(marked), marked).toBe(expected);
+    }
+  });
+
+  it('focuses Tune after semicolon (;)', () => {
+    const cases: readonly (readonly [string, FocusType])[] = [
+      ['Psalm 3|;', FocusType.Psalm],
+      ['Psalm 3;|', FocusType.Tune],
+      ['Psalm 3; |', FocusType.Tune],
+      ['Psalm 3:1|;', FocusType.FromVerse],
+      ['Psalm 3:1;|', FocusType.Tune],
+      ['Psalm 3:1-4|;', FocusType.ToVerse],
+      ['Psalm 3:1-4;|', FocusType.Tune],
+      ['Psalm 3:1-4; |', FocusType.Tune],
+      ['Psalm 119 p1|;', FocusType.Part],
+      ['Psalm 119 p1;|', FocusType.Tune],
+      ['Psalm 3:|;', FocusType.FromVerse],
+      ['Psalm 3:;|', FocusType.Tune],
+      ['Psalm 3:1-|;', FocusType.ToVerse],
+      ['Psalm 3:1-;|', FocusType.Tune],
+      ['Psalm ;|', FocusType.Tune],
+      [';|', FocusType.Tune],
+      ['Psalm 1; Psalm 2;|', FocusType.Tune],
+    ];
+    for (const [marked, expected] of cases) {
+      expect(focusAt(marked), marked).toBe(expected);
+    }
+  });
+
+  it('focuses the range endpoint after dash (-)', () => {
+    const cases: readonly (readonly [string, FocusType])[] = [
+      ['Psalm 3:1|-', FocusType.FromVerse],
+      ['Psalm 3:1-|', FocusType.ToVerse],
+      ['Psalm 3:1- |', FocusType.ToVerse],
+      ['Psalm 3:|-', FocusType.FromVerse],
+      ['Psalm 3:-|', FocusType.ToVerse],
+      ['Psalm 3:- |', FocusType.ToVerse],
+      ['Psalm 3|-', FocusType.Psalm],
+      ['Psalm 3-|', FocusType.Psalm],
+      ['Psalm 3- |', FocusType.Psalm],
+      ['Psalm 119 p1|-', FocusType.Part],
+      ['Psalm 119 p1-|', FocusType.Part],
+      ['Psalm 119 p1- |', FocusType.Part],
+    ];
+    for (const [marked, expected] of cases) {
+      expect(focusAt(marked), marked).toBe(expected);
+    }
+  });
+
+  it('focuses the next list item after comma (,)', () => {
+    const cases: readonly (readonly [string, FocusType])[] = [
+      ['Psalm 3:1-4|,', FocusType.ToVerse],
+      ['Psalm 3:1-4,|', FocusType.FromVerse],
+      ['Psalm 3:1-4, |', FocusType.FromVerse],
+      ['Psalm 3:1|,', FocusType.FromVerse],
+      ['Psalm 3:1,|', FocusType.FromVerse],
+      ['Psalm 3:1, |', FocusType.FromVerse],
+      ['Psalm 3|,', FocusType.Psalm],
+      ['Psalm 3,|', FocusType.Psalm],
+      ['Psalm 3, |', FocusType.Psalm],
+      ['Psalm 119 Parts 1|,', FocusType.Part],
+      ['Psalm 119 Parts 1,|', FocusType.Part],
+      ['Psalm 119 Parts 1, |', FocusType.Part],
+      ['Psalm 119 p1-2|,', FocusType.Part],
+      ['Psalm 119 p1-2,|', FocusType.Part],
+      ['Psalm 119 p1-2, |', FocusType.Part],
+      ['Psalm 7:1-9:5|,', FocusType.ToVerse],
+      ['Psalm 7:1-9:5,|', FocusType.Psalm],
+      ['Psalm 7:1-9:5, |', FocusType.Psalm],
+    ];
+    for (const [marked, expected] of cases) {
+      expect(focusAt(marked), marked).toBe(expected);
+    }
+  });
+});

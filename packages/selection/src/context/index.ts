@@ -496,6 +496,23 @@ function isEmptyUnanchoredVerseRange(ctx: RawSelectionContext): boolean {
   );
 }
 
+function focusAfterComma(
+  allTokens: readonly TokenWithAncestors[],
+  commaIdx: number,
+): FocusType {
+  for (let i = commaIdx - 1; i >= 0; i--) {
+    const p = allTokens[i]!;
+    if (p.token.kind.kind === 'whitespace') continue;
+    if (hasAncestor(p, 'psalmRange')) return 'Psalm';
+    if (hasAncestor(p, 'verseRange')) {
+      return isEmptyUnanchoredVerseRange(p.rawCtx) ? 'Psalm' : 'FromVerse';
+    }
+    if (hasAncestor(p, 'partRange')) return 'Part';
+    return 'Psalm';
+  }
+  return 'Psalm';
+}
+
 function computeTokenFocus(
   item: TokenWithAncestors,
   allTokens: readonly TokenWithAncestors[],
@@ -559,6 +576,7 @@ function computeTokenFocus(
       return 'Tune';
     case 'punctuation': {
       const text = item.token.text;
+      const afterToken = cursorOffset >= item.token.span.end;
       if (text === ':') {
         for (let i = idx - 1; i >= 0; i--) {
           const t = allTokens[i]!;
@@ -570,10 +588,19 @@ function computeTokenFocus(
           }
         }
         if (inPart) return 'Part';
+        if (afterToken) {
+          return item.isToVerse ? 'ToVerse' : 'FromVerse';
+        }
         if (inVerse) return 'FromVerse';
         return 'Psalm';
       }
       if (text === ';' || text === ',') {
+        if (afterToken) {
+          if (text === ';') {
+            return 'Tune';
+          }
+          return focusAfterComma(allTokens, idx);
+        }
         for (let i = idx - 1; i >= 0; i--) {
           const p = allTokens[i]!;
           if (p.token.kind.kind !== 'whitespace') {
@@ -603,6 +630,13 @@ function computeTokenFocus(
         return 'Psalm';
       }
       if (text === '-' || text.toLowerCase() === 'to') {
+        if (afterToken) {
+          if (inVerse) {
+            return isEmptyUnanchoredVerseRange(item.rawCtx) ? 'Psalm' : 'ToVerse';
+          }
+          if (inPart) return 'Part';
+          return 'Psalm';
+        }
         if (inVerse) {
           return isEmptyUnanchoredVerseRange(item.rawCtx) ? 'Psalm' : 'FromVerse';
         }
@@ -628,9 +662,11 @@ function computeTokenFocus(
     }
     case 'whitespace': {
       let prevNonWs: TokenWithAncestors | undefined;
+      let prevNonWsIdx = -1;
       for (let i = idx - 1; i >= 0; i--) {
         if (allTokens[i]!.token.kind.kind !== 'whitespace') {
           prevNonWs = allTokens[i]!;
+          prevNonWsIdx = i;
           break;
         }
       }
@@ -642,6 +678,9 @@ function computeTokenFocus(
         }
       }
 
+      if (prevNonWs && prevNonWs.token.kind.kind === 'punctuation' && prevNonWs.token.text === ',') {
+        return focusAfterComma(allTokens, prevNonWsIdx);
+      }
       if (inTune) return 'Tune';
       if (inPart) return 'Part';
       if (inVerse) {
@@ -677,6 +716,15 @@ function computeTokenFocus(
             return 'Psalm';
           }
           return 'Tune';
+        } else if (
+          prevNonWs.token.kind.kind === 'punctuation' &&
+          (prevNonWs.token.text === '-' || prevNonWs.token.text.toLowerCase() === 'to')
+        ) {
+          if (hasAncestor(prevNonWs, 'verseRange')) {
+            return isEmptyUnanchoredVerseRange(prevNonWs.rawCtx) ? 'Psalm' : 'ToVerse';
+          }
+          if (hasAncestor(prevNonWs, 'partRange')) return 'Part';
+          return 'Psalm';
         } else if (hasAncestor(prevNonWs, 'verseRange') && prevNonWs.isToVerse) {
           return 'ToVerse';
         } else if (hasAncestor(prevNonWs, 'verse')) {
